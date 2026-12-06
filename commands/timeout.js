@@ -1,33 +1,42 @@
 'use strict';
 
-const { PermissionFlagsBits } = require('discord.js');
 const ui = require('../utils/ui');
+const vx = require('../utils/vx');
 const { hasAnyStaffRole } = require('../config/roles');
 
+function pretty(min) {
+  if (min < 60) return `${min}m`;
+  if (min < 1440) return `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ''}`;
+  return `${Math.floor(min / 1440)}d${Math.floor((min % 1440) / 60) ? ` ${Math.floor((min % 1440) / 60)}h` : ''}`;
+}
+
 async function execute(message, args) {
-  if (!hasAnyStaffRole(message.member)) {
-    return message.reply({ embeds: [ui.noPerm(message.client, 'Staff')] });
-  }
+  if (!hasAnyStaffRole(message.member)) return message.reply({ embeds: [ui.noPerm('Staff')] });
 
   const target = message.mentions.members.first();
   const minutes = parseInt(args[1], 10);
-
   if (!target || isNaN(minutes) || minutes < 1) {
-    return message.reply({ embeds: [ui.error(message.client, 'Invalid Args', 'Usage: `!timeout @user <minutes> [reason]`')] });
+    return message.reply({ embeds: [ui.error('missing info', 'Mention a member and give the length in minutes.', '/timeout user minutes reason')] });
   }
-
   const reason = args.slice(2).join(' ') || null;
-  const ms = Math.min(minutes * 60 * 1000, 28 * 24 * 60 * 60 * 1000);
-
-  if (!target.moderatable) {
-    return message.reply({ embeds: [ui.error(message.client, 'Cannot Timeout', 'That member cannot be timed out.')] });
-  }
+  const ms = Math.min(minutes * 60_000, 28 * 24 * 60 * 60_000);
+  if (!target.moderatable) return message.reply({ embeds: [ui.error("can't time them out", 'Their role is above mine.')] });
 
   try {
-    await target.timeout(ms, reason);
-    await message.reply({ embeds: [ui.success(message.client, 'Timed Out', `**${target.user.tag}** was timed out for **${minutes} min**.\nReason: \`${reason || 'None'}\``)] });
+    await target.timeout(ms, reason ?? undefined);
+    await message.reply({ embeds: [vx.card({
+      module: 'moderation', tone: 'pink', icon: 'timeout',
+      title: 'member timed out', sub: `back ${vx.ts(Date.now() + ms)}`,
+      thumb: target.user.displayAvatarURL({ size: 256 }),
+      body: vx.rows([
+        ['circle', 'user', `<@${target.id}> ${vx.code(target.user.tag)}`],
+        ['triangle', 'length', vx.code(pretty(Math.round(ms / 60_000)))],
+        ['triangle', 'by', `<@${message.author.id}>`],
+        ['square', 'reason', reason || 'none given'],
+      ]),
+    })] });
   } catch (err) {
-    await message.reply({ embeds: [ui.error(message.client, 'Timeout Failed', err.message)] });
+    await message.reply({ embeds: [ui.error('timeout failed', err.message)] });
   }
 }
 

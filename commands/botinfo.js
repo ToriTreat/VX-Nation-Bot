@@ -1,31 +1,21 @@
 'use strict';
 
-const { icon } = require('../utils/iconMap');
-const eb = require('../utils/embedBuilder');
-const assets = require('../utils/assets');
+const vx = require('../utils/vx');
 const startTime = Date.now();
 
 async function execute(message) {
-  const uptime = Math.floor((Date.now() - startTime) / 1000);
-  const cmdCount = global._vxCommandCount || 0;
-
-  const lines = [
-    `${icon('MEDAL_1')}  **VX Bot v2**  \`VX Nation\``,
-    '',
-    `${icon('STATUS_SUCCESS')}  **UPTIME**  <t:${Math.floor(startTime / 1000)}:R>`,
-    `${icon('ICON_HITS')}  **COMMANDS**  \`${cmdCount}\` processed`,
-  ];
-
-  const embed = eb.createEmbed({
-    palette: 'UTILITY',
-    client: message.client,
-    authorTitle: 'Bot Information',
-    description: lines.join('\n'),
-    thumbnail: message.client.user?.displayAvatarURL(),
-    footer: `VX Nation  ·  ${uptime}s uptime`,
-  });
-
-  await message.reply({ embeds: [embed] });
+  const c = message.client;
+  await message.reply({ embeds: [vx.card({
+    module: 'info', icon: 'logo',
+    title: 'vx bot v2', sub: 'built for vx nation',
+    thumb: c.user.displayAvatarURL({ size: 256 }),
+    body: vx.rows([
+      ['online', 'status', 'online'],
+      ['circle', 'up since', vx.ts(startTime)],
+      ['triangle', 'ping', vx.code(`${Math.round(c.ws.ping)}ms`)],
+      ['square', 'commands run', vx.code(global._vxCommandCount || 0)],
+    ]),
+  })] });
 }
 
 module.exports = { name: 'botinfo', execute };

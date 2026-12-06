@@ -1,9 +1,10 @@
 'use strict';
 
-const { buildServerInfoEmbed } = require('./userinfo');
+const serverinfo = require('./serverinfo');
 
 async function execute(message) {
-  await message.reply({ embeds: [buildServerInfoEmbed(message.guild, message.client)] });
+  await message.guild.members.fetch().catch(() => {});
+  await message.reply({ embeds: [serverinfo.buildServerInfoEmbed(message.guild)] });
 }
 
 module.exports = { name: 'info', execute };

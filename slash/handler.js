@@ -6,6 +6,7 @@ const { Collection, MessageFlags } = require('discord.js');
 const { BY_NAME, json } = require('./definitions');
 const banners = require('../utils/banners');
 const logger = require('../utils/logger');
+const vx = require('../utils/vx');
 
 // Order of options when rebuilding the "args" a ! command expects.
 const ARG_ORDER = {
@@ -73,10 +74,10 @@ async function handle(interaction) {
     const command = require(`../commands/${interaction.commandName}.js`);
     banners.wrapMessage(message, interaction.commandName);
     await command.execute(message, args, interaction.client);
-    if (!message._state()) await interaction.editReply({ content: '✅ Done.' }).catch(() => {});
+    if (!message._state()) await interaction.editReply({ embeds: [vx.ok('done', `/${interaction.commandName} ran.`)] }).catch(() => {});
   } catch (err) {
     logger.error(`Slash /${interaction.commandName} failed: ${err.stack || err.message}`);
-    await interaction.editReply({ content: `⚠️ Something went wrong: ${err.message}` }).catch(() => {});
+    await interaction.editReply({ embeds: [vx.fail('something broke', err.message)] }).catch(() => {});
   }
 }
 

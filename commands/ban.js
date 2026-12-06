@@ -1,10 +1,7 @@
 'use strict';
 
-const { EmbedBuilder } = require('discord.js');
-const theme = require('../utils/theme');
-const ui    = require('../utils/ui');
-const eb    = require('../utils/embedBuilder');
-const ce    = require('../utils/customEmojis');
+const ui = require('../utils/ui');
+const vx = require('../utils/vx');
 const { hasAnyAdminRole } = require('../config/roles');
 
 const pending = new Map();
@@ -17,8 +14,20 @@ function getPending(msgId) { return pending.get(msgId) ?? null; }
 function clearPending(msgId) { pending.delete(msgId); }
 
 function buildBanResultEmbed(target, moderator, reason, action = 'ban') {
-  return EmbedBuilder.from(eb.banResultEmbed(target, moderator, reason, action))
-    .setImage(require('../utils/banners').url('moderation'));
+  const banned = action === 'ban';
+  return vx.card({
+    module: 'moderation',
+    tone: banned ? 'pink' : 'green',
+    icon: banned ? 'ban' : 'yes',
+    title: banned ? 'member banned' : 'ban lifted',
+    sub: banned ? 'removed from vx nation' : 'they can rejoin vx nation',
+    thumb: target.displayAvatarURL?.({ size: 256 }),
+    body: vx.rows([
+      ['circle', 'user', `<@${target.id}> ${vx.code(target.id)}`],
+      ['triangle', 'by', `<@${moderator.id}>`],
+      ['square', 'reason', reason || 'none given'],
+    ]),
+  });
 }
 
 async function execute(message, args) {
@@ -35,13 +44,13 @@ async function execute(message, args) {
       try {
         target = await message.client.users.fetch(rawId);
       } catch {
-        return message.reply({ embeds: [ui.error(message.client, 'User Not Found', `Could not find a user with ID \`${rawId}\`.`, '!ban @user [reason] OR !ban <userId> [reason]')] });
+        return message.reply({ embeds: [ui.error('user not found', `No user with ID ${vx.code(rawId)}.`, '/ban user reason')] });
       }
     }
   }
 
   if (!target) {
-    return message.reply({ embeds: [ui.error(message.client, 'No Target', 'You must @mention a user or provide a user ID to ban.', '!ban @user [reason] OR !ban <userId> [reason]')] });
+    return message.reply({ embeds: [ui.error('who?', 'Mention someone or paste their user ID.', '/ban user reason')] });
   }
 
   const reasonArgs = message.mentions.users.first() ? args.slice(1) : args.slice(1);
@@ -49,9 +58,11 @@ async function execute(message, args) {
 
   const prompt = ui.confirmPrompt(
     message.client,
-    'Confirm Ban',
-    `You are about to **ban** ${target.tag}\n\n` +
-    `Reason: \`${reason || 'No reason provided'}\`\n> This action will be logged.`,
+    'ban this user?',
+    vx.rows([
+      ['circle', 'user', `<@${target.id}> ${vx.code(target.tag)}`],
+      ['square', 'reason', reason || 'none given'],
+    ]) + '\n-# this gets logged',
     `mod_confirm_${message.id}`,
     `mod_cancel_${message.id}`,
   );

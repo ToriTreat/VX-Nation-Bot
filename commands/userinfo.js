@@ -1,82 +1,50 @@
 'use strict';
 
-const ui     = require('../utils/ui');
-const theme  = require('../utils/theme');
-const assets = require('../utils/assets');
-const eb     = require('../utils/embedBuilder');
-const ce     = require('../utils/customEmojis');
-const { icon } = require('../utils/iconMap');
+const ui = require('../utils/ui');
+const vx = require('../utils/vx');
+const config = require('../config/bot');
+const { hasAnyStaffRole } = require('../config/roles');
 
-function accountAgeTier(days) {
-  if (days >= 365 * 3)  return `${icon('STATUS_SUCCESS')} \`VETERAN\``;
-  if (days >= 365)      return `${icon('STATUS_WARNING')} \`MEMBER\``;
-  if (days >= 90)       return `${icon('STATUS_WARNING')} \`REGULAR\``;
-  return                       `${icon('STATUS_ERROR')} \`NEW\``;
-}
+function buildUserInfoEmbed(member) {
+  const user = member.user ?? member;
+  const inServer = !!member.joinedTimestamp;
+  const roles = inServer
+    ? member.roles.cache.filter((r) => r.id !== member.guild.id).sort((a, b) => b.position - a.position).map((r) => `<@&${r.id}>`)
+    : [];
+  const status = !inServer ? 'not in the server'
+    : hasAnyStaffRole(member) ? `${vx.e('staff')} staff`
+    : config.memberRoleId && member.roles.cache.has(config.memberRoleId) ? `${vx.e('guard1')} clan member`
+    : `${vx.e('offline')} not accepted yet`;
 
-function buildUserInfoEmbed(member, client) {
-  const user         = member.user ?? member;
-  const isGuildMember = !!member.joinedTimestamp;
-
-  const createdDays = Math.floor((Date.now() - user.createdTimestamp) / 86_400_000);
-  const joinedDays  = isGuildMember ? Math.floor((Date.now() - member.joinedTimestamp) / 86_400_000) : null;
-
-  const avatarUrl = user.displayAvatarURL ? user.displayAvatarURL({ size: 4096, dynamic: true, format: 'png' }) : null;
-
-  const body = `> ${icon('BTN_VIEW_USER')} **USER INTEL:** <@${user.id}>\n> ${icon('STATUS_LOADING')} **ACCOUNT AGE:** ${createdDays} DAYS AGO\n\n` +
-    `${ce.premiumDivider('CHRONOLOGY')}\n` +
-    `${icon('STATUS_INFO')} **CREATED:** <t:${Math.floor((user.createdTimestamp || Date.now()) / 1000)}:D>\n` +
-    `${icon('BTN_STATUS')} **TIER:** ${accountAgeTier(createdDays)}\n\n` +
-    `${ce.premiumDivider('SERVER LINK')}\n` +
-    `${icon('HDR_PAGE')} **JOINED:** ${isGuildMember ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:D> (\`${joinedDays} DAYS\`)` : '`NOT IN SERVER`'}\n` +
-    `${icon('CAT_MODERATION')} **ROLES:** ${isGuildMember ? `\`${(member.roles?.cache?.size || 0) - 1} ROLES\`` : '\`N/A\`'}`;
-
-  const embed = eb.createEmbed({
-    color: theme.USERINFO,
-    client,
-    authorName: `${icon('CROWN_FLAME')}  USER INTELLIGENCE`,
-    authorIcon: avatarUrl,
-    useBotAvatarThumb: true,
-    description: body,
+  return vx.card({
+    module: 'info', icon: 'member',
+    title: user.username, sub: `id ${user.id}`,
+    thumb: user.displayAvatarURL({ size: 256 }),
+    body: [
+      vx.rows([
+        ['circle', 'vx status', status],
+        ['triangle', 'account made', vx.ts(user.createdTimestamp)],
+        inServer ? ['square', 'joined', vx.ts(member.joinedTimestamp)] : null,
+      ]),
+      roles.length ? `\n${vx.e('arrow')} **${vx.sc('roles')}**\n${roles.slice(0, 15).join(' ')}` : null,
+    ],
   });
-
-  return embed;
-}
-
-function buildServerInfoEmbed(guild, client) {
-  return eb.serverInfoEmbed(guild, { client });
 }
 
 async function execute(message, args, client) {
   client = client || message.client;
-  if (message.content.toLowerCase().startsWith('!info')) {
-    const embed = buildServerInfoEmbed(message.guild, client);
-    return message.reply({ embeds: [embed] });
-  }
-
-  let targetId = message.author.id;
-  if (message.mentions.users.size > 0) {
-    targetId = message.mentions.users.first().id;
-  } else if (args[0]) {
-    targetId = args[0].replace(/[<@!>]/g, '');
-  }
-
+  let id = message.mentions.users.first()?.id || (args[0] || '').replace(/[<@!>]/g, '') || message.author.id;
   try {
-    let member = message.guild.members.cache.get(targetId);
-    if (!member) {
-      member = await message.guild.members.fetch(targetId);
-    }
-    const embed = buildUserInfoEmbed(member, client);
-    return message.reply({ embeds: [embed] });
-  } catch (err) {
+    const member = message.guild.members.cache.get(id) || await message.guild.members.fetch(id);
+    return message.reply({ embeds: [buildUserInfoEmbed(member)] });
+  } catch {
     try {
-      const user = await client.users.fetch(targetId);
-      const embed = buildUserInfoEmbed(user, client);
-      return message.reply({ embeds: [embed] });
+      const user = await client.users.fetch(id);
+      return message.reply({ embeds: [buildUserInfoEmbed(user)] });
     } catch {
-      return message.reply({ embeds: [ui.error(client, 'LOOKUP FAILED', 'COULD NOT LOCATE TARGET IN MAINFRAME.')] });
+      return message.reply({ embeds: [ui.error('not found', "Couldn't find that user.")] });
     }
   }
 }
 
-module.exports = { name: 'userinfo', description: 'User / Server info cards', execute, buildUserInfoEmbed, buildServerInfoEmbed };
+module.exports = { name: 'userinfo', execute, buildUserInfoEmbed };

@@ -6,6 +6,8 @@ const ticketSchema = new mongoose.Schema({
   guildId: { type: String, required: true },
   userId: { type: String, required: true },
   username: { type: String },
+  type: { type: String, default: 'general' }, // application | general
+  data: { type: Object, default: {} },         // application answers
   status: { type: String, enum: ['open', 'closed'], default: 'open' },
   createdAt: { type: Date, default: Date.now },
   closedAt: { type: Date },

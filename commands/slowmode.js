@@ -1,29 +1,24 @@
 'use strict';
 
-const { PermissionFlagsBits } = require('discord.js');
 const ui = require('../utils/ui');
+const vx = require('../utils/vx');
 const { hasAnyStaffRole } = require('../config/roles');
 
 async function execute(message, args) {
-  if (!hasAnyStaffRole(message.member)) {
-    return message.reply({ embeds: [ui.noPerm(message.client, 'Staff')] });
-  }
-
+  if (!hasAnyStaffRole(message.member)) return message.reply({ embeds: [ui.noPerm('Staff')] });
   const seconds = parseInt(args[0], 10);
-
   if (isNaN(seconds) || seconds < 0 || seconds > 21600) {
-    return message.reply({ embeds: [ui.error(message.client, 'Invalid Args', 'Usage: `!slowmode <0-21600>` (0 = off)')] });
+    return message.reply({ embeds: [ui.error('invalid time', 'Pick between 0 and 21600 seconds. 0 turns it off.', '/slowmode seconds')] });
   }
-
   try {
     await message.channel.setRateLimitPerUser(seconds);
-    await message.reply({
-      embeds: [ui.success(message.client, 'Slowmode Set', seconds === 0
-        ? 'Slowmode has been **disabled** for this channel.'
-        : `Slowmode set to **${seconds}s** for this channel.`)],
-    });
+    await message.reply({ embeds: [vx.card({
+      module: 'staff', icon: 'timeout',
+      title: seconds ? 'slowmode on' : 'slowmode off',
+      body: seconds ? vx.rows([['triangle', 'delay', vx.code(`${seconds}s`)], ['circle', 'channel', `<#${message.channel.id}>`]]) : '> Members can chat freely again.',
+    })] });
   } catch (err) {
-    await message.reply({ embeds: [ui.error(message.client, 'Slowmode Failed', err.message)] });
+    await message.reply({ embeds: [ui.error('slowmode failed', err.message)] });
   }
 }
 

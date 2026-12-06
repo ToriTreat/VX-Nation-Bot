@@ -1,57 +1,45 @@
 'use strict';
 
-const { EmbedBuilder } = require('discord.js');
-const config = require('../config/bot');
+const vx = require('../utils/vx');
+
+const SECTIONS = [
+  ['guard1', 'clan', [
+    ['rules', 'post the clan rules'],
+    ['ticket', 'post the application panel'],
+    ['info', 'vx nation at a glance'],
+    ['serverinfo', 'server stats'],
+    ['botinfo', 'bot status'],
+  ]],
+  ['guard2', 'moderation', [
+    ['ban', 'ban a user'],
+    ['unban', 'lift a ban'],
+    ['kick', 'kick a member'],
+    ['timeout', 'mute for x minutes'],
+    ['warn', 'official warning'],
+    ['warnings', 'see someone\'s record'],
+  ]],
+  ['guard3', 'staff tools', [
+    ['purge', 'bulk delete messages'],
+    ['lock', 'lock / unlock a channel'],
+    ['slowmode', 'set slowmode'],
+    ['role', 'give or take a role'],
+    ['say', 'talk as the bot'],
+    ['dm', 'dm a member as the bot'],
+    ['userinfo', 'look up a member'],
+    ['avatar', 'grab an avatar'],
+  ]],
+];
 
 async function execute(message) {
-  const embed = new EmbedBuilder()
-    .setColor(0xe6145f)
-    .setAuthor({ name: 'VX NATION  •  COMMAND CENTER', iconURL: message.client.user.displayAvatarURL() })
-    .setTitle('VX Bot v2 — Clan Command Hub')
-    .setDescription(
-      `Welcome to **VX Nation**! Below is the full directory of active commands for members and clan staff.\n` +
-      `Type \`/\` to see every command. The old \`${config.prefix}\` prefix still works too.`
-    )
-    .addFields(
-      {
-        name: '🎮 Clan & Recruitment',
-        value: 
-          '`/rules` — Post the VX Nation rules\n' +
-          '`/ticket` — Post the Clan Recruitment & Application panel\n' +
-          '`/info` — View VX Nation clan information and links\n' +
-          '`/botinfo` — Check bot system status and uptime\n' +
-          '`/serverinfo` — Show server overview and clan stats',
-      },
-      {
-        name: '🛡️ Moderation & Management',
-        value:
-          '`/ban [@user] [reason]` — Ban a user from the clan server\n' +
-          '`/unban [userId]` — Revoke a user ban\n' +
-          '`/kick [@user] [reason]` — Kick a member\n' +
-          '`/timeout [@user] [duration]` — Put a member in timeout\n' +
-          '`/warn [@user] [reason]` — Issue an official clan warning\n' +
-          '`/warnings [@user]` — View moderation history',
-      },
-      {
-        name: '💬 Server Tools',
-        value:
-          '`/purge [count]` — Bulk clear messages\n' +
-          '`/lock` / `/unlock` — Channel lockdown\n' +
-          '`/slowmode [seconds]` — Set channel slowmode\n' +
-          '`/userinfo [@user]` — Inspect member Discord profile\n' +
-          '`/avatar [@user]` — Grab high-res user avatar\n' +
-          '`/say [message]` — Send an announcement as VX Bot\n' +
-          '`/role add|remove [@user] [@role]` — Manage roles\n' +
-          '`/dm [@user] [message]` — DM a member as VX Bot',
-      }
-    )
-    .setFooter({ text: 'VX Bot v2  •  Official Ink Game Clan System', iconURL: message.client.user.displayAvatarURL() })
-    .setTimestamp();
+  const blocks = SECTIONS.map(([icon, name, cmds]) =>
+    `${vx.e(icon)} **${vx.sc(name)}**\n` + cmds.map(([c, d]) => `> \`/${c}\` ${vx.e('arrow')} ${d}`).join('\n'));
 
-  await message.channel.send({ embeds: [embed] }).catch(() => {});
+  await message.channel.send({ embeds: [vx.card({
+    module: 'help', icon: 'logo',
+    title: 'command list',
+    sub: 'type / to use them. the old ! prefix still works.',
+    body: [vx.divider(), '', blocks.join('\n\n')],
+  })] }).catch(() => {});
 }
 
-module.exports = {
-  name: 'help',
-  execute,
-};
+module.exports = { name: 'help', execute };

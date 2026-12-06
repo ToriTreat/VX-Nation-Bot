@@ -8,7 +8,7 @@ const banners = require('../utils/banners');
 const COMMANDS = new Set([
   'help', 'rules', 'ticket', 'info', 'botinfo', 'serverinfo', 'userinfo', 'avatar',
   'ban', 'unban', 'kick', 'timeout', 'warn', 'warnings',
-  'purge', 'lock', 'unlock', 'slowmode', 'say', 'role', 'dm', 'support'
+  'purge', 'lock', 'unlock', 'slowmode', 'say', 'role', 'dm', 'support', 'setup-emojis'
 ]);
 
 module.exports = {
@@ -32,7 +32,7 @@ module.exports = {
       }
     } catch (err) {
       logger.error(`Error executing ${commandName}: ${err.stack || err.message}`);
-      message.channel.send(`⚠️ Error executing \`${prefix}${commandName}\`: ${err.message}`).catch(() => {});
+      message.channel.send({ embeds: [require('../utils/vx').fail('something broke', err.message)] }).catch(() => {});
     }
   },
 };

@@ -28,3 +28,12 @@ To swap which banner a command uses, edit `COMMAND_BANNERS` in `utils/banners.js
 
 ## 🎮 How to Deploy Application Panel
 Run `!ticket` in `#clan-applications` to post the application panel, and `!rules` in `#clan-rules` to post the rules (edit them in `commands/rules.js`).
+
+
+## Emojis and embed style
+
+All embeds are built in `utils/vx.js` (colours, divider, footer) so the whole bot shares one look.
+
+Run `/setup-emojis` once (admin) and the bot uploads its VX emoji set from `assets/emojis` to your server.
+To use your own emoji for any slot, upload it with the same name (e.g. `vx_yes`, `vx_circle`) and the bot uses yours instead.
+The full list of slots is in `config/emojis.js`.

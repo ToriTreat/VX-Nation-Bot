@@ -1,31 +1,23 @@
 'use strict';
 
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
-const theme = require('../utils/theme');
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const vx = require('../utils/vx');
 
 function buildAvatarButtons(target) {
   return new ActionRowBuilder().addComponents(
-    ...[64, 128, 256, 1024].map(size =>
-      new ButtonBuilder()
-        .setLabel(`${size}px`)
-        .setStyle(ButtonStyle.Link)
-        .setURL(target.displayAvatarURL({ extension: 'png', size }))
-    )
+    ...[128, 256, 1024, 4096].map((size) =>
+      new ButtonBuilder().setLabel(`${size}px`).setStyle(ButtonStyle.Link).setURL(target.displayAvatarURL({ extension: 'png', size }))),
   );
 }
 
 async function execute(message) {
   const target = message.mentions.users.first() ?? message.author;
-  const avatarURL = target.displayAvatarURL({ extension: 'png', size: 1024 });
-
-  const embed = new EmbedBuilder()
-    .setColor(theme.VX_CORE ?? 0x2B2D31)
-    .setAuthor({ name: target.tag, iconURL: avatarURL })
-    .setImage(avatarURL)
-    .setFooter({ text: `ID: ${target.id}` });
-
   await message.reply({
-    embeds:     [embed],
+    embeds: [vx.card({
+      module: 'info', icon: 'member',
+      title: target.username, sub: `id ${target.id}`,
+      image: target.displayAvatarURL({ extension: 'png', size: 1024 }),
+    })],
     components: [buildAvatarButtons(target)],
   });
 }

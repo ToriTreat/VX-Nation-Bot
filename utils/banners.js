@@ -45,7 +45,7 @@ function apply(payload, kind) {
   let used = false;
   const embeds = payload.embeds.map((e) => {
     const built = e instanceof EmbedBuilder ? e : EmbedBuilder.from(e);
-    if (built.data.image?.url) return built;
+    if (e.noBanner || built.data.image?.url) return built;
     used = true;
     return built.setImage(url(kind));
   });

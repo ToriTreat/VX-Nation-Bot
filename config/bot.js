@@ -24,10 +24,13 @@ const envSchema = z.object({
   BOOSTER_ROLE_ID: z.string().optional().default(''),
   VERIFY_CHANNEL_ID: z.string().optional().default(''),
   WELCOME_CHANNEL_ID: z.string().optional().default(''),
+  RULES_CHANNEL_ID: z.string().optional().default(''),
   TICKET_CATEGORY_ID: z.string().optional().default(''),
   APPLICATION_ROLE_ID: z.string().optional().default(''),
   SUPPORT_CHANNEL_ID: z.string().optional().default(''),
   GUILD_ID: z.string().optional().default(''),
+  MIN_LEVEL: z.string().optional().default('35'),
+  MIN_WINS: z.string().optional().default('50'),
   PORT: z.string().optional().default('3000'),
 });
 
@@ -62,10 +65,14 @@ const config = {
   boosterRoleId: parsed.data.BOOSTER_ROLE_ID,
   verifyChannelId: parsed.data.VERIFY_CHANNEL_ID,
   welcomeChannelId: parsed.data.WELCOME_CHANNEL_ID,
+  rulesChannelId: parsed.data.RULES_CHANNEL_ID,
   ticketCategoryId: parsed.data.TICKET_CATEGORY_ID,
   applicationRoleId: parsed.data.APPLICATION_ROLE_ID,
   supportChannelId: parsed.data.SUPPORT_CHANNEL_ID,
   guildId: parsed.data.GUILD_ID,
+  // Application requirements. Change MIN_LEVEL / MIN_WINS in your env, then re-post the panel with /ticket.
+  minLevel: parseInt(parsed.data.MIN_LEVEL, 10) || 35,
+  minWins: parseInt(parsed.data.MIN_WINS, 10) || 50,
   port: parseInt(parsed.data.PORT, 10) || 3000,
 
 

@@ -45,6 +45,7 @@ const DEFS = [
       .addRoleOption((o) => o.setName('role').setDescription('Role').setRequired(true)) },
   { silent: true, data: new SlashCommandBuilder().setName('say').setDescription('Send a message as VX Bot (staff)')
       .addStringOption((o) => o.setName('message').setDescription('What to say').setRequired(true)) },
+  { data: new SlashCommandBuilder().setName('setup-emojis').setDescription('Upload the VX emoji set to this server (admin)') },
   { silent: true, data: new SlashCommandBuilder().setName('dm').setDescription('DM a member as VX Bot (staff)')
       .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
       .addStringOption((o) => o.setName('message').setDescription('Message').setRequired(true)) },

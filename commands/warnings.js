@@ -2,41 +2,30 @@
 
 const mongoose = require('mongoose');
 const ui = require('../utils/ui');
-const eb = require('../utils/embedBuilder');
+const vx = require('../utils/vx');
 const Log = require('../database/models/Log');
 
-async function execute(message, args) {
+async function execute(message) {
   const target = message.mentions.users.first() || message.author;
-
-  if (mongoose.connection.readyState !== 1) {
-    return message.reply({ embeds: [ui.error(message.client, 'DB Offline', 'Cannot fetch warnings.')] });
-  }
+  if (mongoose.connection.readyState !== 1) return message.reply({ embeds: [ui.error('database offline', "Warnings can't be loaded right now.")] });
 
   try {
-    const warns = await Log.find({ action: 'warn', userId: target.id })
-      .sort({ createdAt: -1 })
-      .limit(10)
-      .lean();
+    const total = await Log.countDocuments({ action: 'warn', userId: target.id });
+    const warns = await Log.find({ action: 'warn', userId: target.id }).sort({ createdAt: -1 }).limit(10).lean();
 
-    if (warns.length === 0) {
-      return message.reply({ embeds: [ui.info(message.client, 'Warnings', `**${target.tag}** has no warnings.`)] });
-    }
+    const body = warns.length
+      ? warns.map((w, i) => `**${vx.code(`#${total - i}`)}** ${w.reason || 'no reason'}\n-# by <@${w.moderatorId}> ・ ${vx.ts(w.createdAt)}`).join('\n')
+      : `${vx.e('yes')} Clean record. No warnings.`;
 
-    const lines = warns.map((w, i) =>
-      `**#${i + 1}** — ${w.reason || 'No reason'}\n> By <@${w.moderatorId}> · <t:${Math.floor(new Date(w.createdAt).getTime() / 1000)}:R>`
-    );
-
-    return message.reply({
-      embeds: [eb.createEmbed({
-        palette: 'UTILITY',
-        client: message.client,
-        authorTitle: `Warnings — ${target.tag}`,
-        description: lines.join('\n\n'),
-        footer: `Total: ${warns.length}`,
-      })],
-    });
+    await message.reply({ embeds: [vx.card({
+      module: 'moderation', icon: 'note',
+      title: `warnings ・ ${target.username}`,
+      sub: total > 10 ? `showing the latest 10 of ${total}` : `${total} total`,
+      thumb: target.displayAvatarURL({ size: 256 }),
+      body,
+    })] });
   } catch (err) {
-    await message.reply({ embeds: [ui.error(message.client, 'Fetch Failed', err.message)] });
+    await message.reply({ embeds: [ui.error("couldn't load warnings", err.message)] });
   }
 }
 
