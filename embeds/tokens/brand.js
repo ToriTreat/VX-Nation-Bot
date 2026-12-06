@@ -2,7 +2,7 @@
 
 const BOT_NAME = 'VX Bot v2';
 const BRAND_DOMAIN = 'VX Nation';
-const BRAND_URL = 'https://aslsite.vercel.app';
+const BRAND_URL = process.env.BRAND_URL || ''; // optional: your clan site or invite link
 
 function footerText(moduleName) {
   if (!moduleName) return `${BOT_NAME}  ·  ${BRAND_DOMAIN}`;

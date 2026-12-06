@@ -15,7 +15,6 @@ const logger = require('../utils/logger');
 const ui = require('../utils/ui');
 const banners = require('../utils/banners');
 
-const { buildCategoryEmbed } = require('../commands/help');
 const { getPending, clearPending, buildBanResultEmbed } = require('../commands/ban');
 
 if (!global._vxInteractions) global._vxInteractions = new Map();
@@ -172,6 +171,10 @@ async function sendTranscript(client, ticket, closerUser, channelName, rawMessag
 module.exports = {
   name: 'interactionCreate',
   async execute(interaction) {
+    if (interaction.isChatInputCommand()) {
+      if (!interaction.guild) return interaction.reply({ content: 'VX Bot commands only work inside the server.', ephemeral: true }).catch(() => {});
+      return require('../slash/handler').handle(interaction);
+    }
     try {
       const { customId, user, channel, guild } = interaction;
       if (global._vxInteractions.has(interaction.id)) return;

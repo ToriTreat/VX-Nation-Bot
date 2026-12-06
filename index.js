@@ -39,6 +39,10 @@ async function bootstrap() {
     msgHandler.execute(message);
   });
 
+  client.on('guildCreate', (guild) => {
+    require('./slash/handler').register(guild);
+  });
+
   client.on('guildMemberAdd', (member) => {
     const gmaHandler = require('./events/guildMemberAdd');
     gmaHandler.execute(member);

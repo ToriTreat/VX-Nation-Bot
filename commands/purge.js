@@ -64,9 +64,9 @@ async function execute(message, args) {
 
   try {
     // +1 to also delete the command message itself
-    const deleted = await message.channel.bulkDelete(amount + 1, true);
+    const deleted = await message.channel.bulkDelete(message.isInteraction ? amount : amount + 1, true);
     const reply = await message.channel.send({
-      embeds: [ui.success(message.client, 'Purge Complete', `Deleted **${Math.max(0, deleted.size - 1)}** message${deleted.size !== 2 ? 's' : ''}.`)],
+      embeds: [ui.success(message.client, 'Purge Complete', `Deleted **${message.isInteraction ? deleted.size : Math.max(0, deleted.size - 1)}** message${(message.isInteraction ? deleted.size !== 1 : deleted.size !== 2) ? 's' : ''}.`)],
     });
     setTimeout(() => reply.delete().catch(() => {}), 3000);
   } catch (err) {

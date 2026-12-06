@@ -48,6 +48,7 @@ function buildServerInfoEmbed(guild, client) {
 }
 
 async function execute(message, args, client) {
+  client = client || message.client;
   if (message.content.toLowerCase().startsWith('!info')) {
     const embed = buildServerInfoEmbed(message.guild, client);
     return message.reply({ embeds: [embed] });

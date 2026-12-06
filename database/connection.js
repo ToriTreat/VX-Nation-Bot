@@ -12,7 +12,7 @@ async function connectDB(uri) {
     return;
   }
   try {
-    await mongoose.connect(uri, { dbName: 'baddies' });
+    await mongoose.connect(uri, { dbName: 'vxnation' });
     logger.info('MongoDB connected');
   } catch (err) {
     logger.error('MongoDB connection failed: ' + err.message);

@@ -8,7 +8,7 @@ const banners = require('../utils/banners');
 const COMMANDS = new Set([
   'help', 'rules', 'ticket', 'info', 'botinfo', 'serverinfo', 'userinfo', 'avatar',
   'ban', 'unban', 'kick', 'timeout', 'warn', 'warnings',
-  'purge', 'lock', 'unlock', 'slowmode', 'say', 'role', 'dm', 'embed'
+  'purge', 'lock', 'unlock', 'slowmode', 'say', 'role', 'dm', 'support'
 ]);
 
 module.exports = {
@@ -28,7 +28,7 @@ module.exports = {
       const command = require(`../commands/${commandName}.js`);
       if (command && typeof command.execute === 'function') {
         banners.wrapMessage(message, commandName);
-        await command.execute(message, args);
+        await command.execute(message, args, message.client);
       }
     } catch (err) {
       logger.error(`Error executing ${commandName}: ${err.stack || err.message}`);

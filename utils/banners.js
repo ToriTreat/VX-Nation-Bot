@@ -25,7 +25,7 @@ const COMMAND_BANNERS = {
   help: 'command', rules: 'rules', ticket: 'application',
   avatar: 'info', botinfo: 'info', serverinfo: 'info', userinfo: 'info', info: 'info',
   lock: 'staff', unlock: 'staff', purge: 'staff', slowmode: 'staff', role: 'staff',
-  say: 'staff', embed: 'staff', dm: 'staff', support: 'staff',
+  say: 'staff', dm: 'staff', support: 'staff',
 };
 
 function file(kind) {

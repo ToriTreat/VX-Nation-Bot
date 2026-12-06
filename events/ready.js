@@ -25,5 +25,8 @@ module.exports = {
     }
 
     await emojiInit();
+
+    const slash = require('../slash/handler');
+    for (const [, guild] of client.guilds.cache) await slash.register(guild);
   },
 };
