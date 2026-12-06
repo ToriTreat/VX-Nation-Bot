@@ -19,7 +19,9 @@ In the Discord Developer Portal, turn on the **Server Members** and **Message Co
 ## 🖼️ Banners
 Banners live in `assets/banners/` and are attached automatically, no hosting needed.
 - Punishment commands (ban, unban, kick, timeout, warn, warnings) use `vx_moderation.jpg`
-- Every other command uses `vx_command.jpg`
+- Info commands (avatar, botinfo, serverinfo, userinfo, info) use `vx_info.jpg`
+- Staff tools (lock, unlock, purge, slowmode, role, say, embed, dm, support) use `vx_staff.jpg`
+- Everything else, like help, uses `vx_command.jpg`
 - Welcome, rules and application messages use their own banners
 
 To swap which banner a command uses, edit `COMMAND_BANNERS` in `utils/banners.js`.

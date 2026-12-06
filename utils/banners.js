@@ -13,6 +13,8 @@ const BANNERS = {
   welcome:     'vx_welcome.jpg',
   rules:       'vx_rules.jpg',
   application: 'vx_application.jpg',
+  info:        'vx_info.jpg',
+  staff:       'vx_staff.jpg',
 };
 
 // Which banner each command uses. Change a value here to swap banners.
@@ -21,6 +23,9 @@ const COMMAND_BANNERS = {
   ban: 'moderation', unban: 'moderation', kick: 'moderation',
   timeout: 'moderation', warn: 'moderation', warnings: 'moderation',
   help: 'command', rules: 'rules', ticket: 'application',
+  avatar: 'info', botinfo: 'info', serverinfo: 'info', userinfo: 'info', info: 'info',
+  lock: 'staff', unlock: 'staff', purge: 'staff', slowmode: 'staff', role: 'staff',
+  say: 'staff', embed: 'staff', dm: 'staff', support: 'staff',
 };
 
 function file(kind) {
