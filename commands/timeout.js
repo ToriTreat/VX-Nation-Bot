@@ -3,6 +3,7 @@
 const ui = require('../utils/ui');
 const vx = require('../utils/vx');
 const { hasAnyStaffRole } = require('../config/roles');
+const { canModerate, canManageRole } = require('../utils/perms');
 
 function pretty(min) {
   if (min < 60) return `${min}m`;
@@ -20,6 +21,8 @@ async function execute(message, args) {
   }
   const reason = args.slice(2).join(' ') || null;
   const ms = Math.min(minutes * 60_000, 28 * 24 * 60 * 60_000);
+  const chk = canModerate(message.member, target);
+  if (!chk.ok) return message.reply({ embeds: [ui.error("can't time them out", chk.why)] });
   if (!target.moderatable) return message.reply({ embeds: [ui.error("can't time them out", 'Their role is above mine.')] });
 
   try {
@@ -29,10 +32,10 @@ async function execute(message, args) {
       title: 'member timed out', sub: `back ${vx.ts(Date.now() + ms)}`,
       thumb: target.user.displayAvatarURL({ size: 256 }),
       body: vx.rows([
-        ['circle', 'user', `<@${target.id}> ${vx.code(target.user.tag)}`],
-        ['triangle', 'length', vx.code(pretty(Math.round(ms / 60_000)))],
-        ['triangle', 'by', `<@${message.author.id}>`],
-        ['square', 'reason', reason || 'none given'],
+        ['member', 'user', `<@${target.id}> ${vx.code(target.user.tag)}`],
+        ['timeout', 'length', vx.code(pretty(Math.round(ms / 60_000)))],
+        ['staff', 'by', `<@${message.author.id}>`],
+        ['note', 'reason', reason || 'none given'],
       ]),
     })] });
   } catch (err) {

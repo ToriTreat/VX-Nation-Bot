@@ -11,9 +11,9 @@ async function execute(message) {
     thumb: c.user.displayAvatarURL({ size: 256 }),
     body: vx.rows([
       ['online', 'status', 'online'],
-      ['circle', 'up since', vx.ts(startTime)],
-      ['triangle', 'ping', vx.code(`${Math.round(c.ws.ping)}ms`)],
-      ['square', 'commands run', vx.code(global._vxCommandCount || 0)],
+      ['timeout', 'up since', vx.ts(startTime)],
+      ['stats', 'ping', vx.code(`${Math.round(c.ws.ping)}ms`)],
+      ['wrench', 'commands run', vx.code(global._vxCommandCount || 0)],
     ]),
   })] });
 }

@@ -15,7 +15,7 @@ async function execute(message, args) {
     await message.reply({ embeds: [vx.card({
       module: 'staff', icon: 'timeout',
       title: seconds ? 'slowmode on' : 'slowmode off',
-      body: seconds ? vx.rows([['triangle', 'delay', vx.code(`${seconds}s`)], ['circle', 'channel', `<#${message.channel.id}>`]]) : '> Members can chat freely again.',
+      body: seconds ? vx.rows([['timeout', 'delay', vx.code(`${seconds}s`)], ['hash', 'channel', `<#${message.channel.id}>`]]) : '> Members can chat freely again.',
     })] });
   } catch (err) {
     await message.reply({ embeds: [ui.error('slowmode failed', err.message)] });

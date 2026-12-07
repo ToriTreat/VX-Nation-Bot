@@ -36,15 +36,27 @@ const ADMIN_ROLES = [
 ];
 
 function hasRole(member, roleId) {
-  return member.roles?.cache?.has(roleId) ?? false;
+  if (!roleId) return false;
+  return member?.roles?.cache?.has(roleId) ?? false;
 }
 
-function hasAnyStaffRole(member) {
-  return STAFF_ROLES.some(id => hasRole(member, id));
+// The server owner, OWNER_ID and anyone with the Administrator permission always
+// count as admin, so the bot still works before you fill in the role IDs.
+function isOwner(member) {
+  if (!member) return false;
+  return member.id === member.guild?.ownerId || (!!config.ownerId && member.id === config.ownerId);
 }
 
 function hasAnyAdminRole(member) {
+  if (!member) return false;
+  if (isOwner(member)) return true;
+  if (member.permissions?.has?.('Administrator')) return true;
   return ADMIN_ROLES.some(id => hasRole(member, id));
+}
+
+function hasAnyStaffRole(member) {
+  if (!member) return false;
+  return hasAnyAdminRole(member) || STAFF_ROLES.some(id => hasRole(member, id));
 }
 
 function getHighestStaffRole(member) {
@@ -62,6 +74,7 @@ module.exports = {
   STAFF_ROLES,
   ADMIN_ROLES,
   hasRole,
+  isOwner,
   hasAnyStaffRole,
   hasAnyAdminRole,
   getHighestStaffRole,

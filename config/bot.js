@@ -29,6 +29,10 @@ const envSchema = z.object({
   APPLICATION_ROLE_ID: z.string().optional().default(''),
   SUPPORT_CHANNEL_ID: z.string().optional().default(''),
   GUILD_ID: z.string().optional().default(''),
+  APPLICATION_CATEGORY_ID: z.string().optional().default(''),
+  SUPPORT_CATEGORY_ID: z.string().optional().default(''),
+  APPLICATION_LOG_CHANNEL_ID: z.string().optional().default(''),
+  TRANSCRIPT_CHANNEL_ID: z.string().optional().default(''),
   MIN_LEVEL: z.string().optional().default('35'),
   MIN_WINS: z.string().optional().default('50'),
   PORT: z.string().optional().default('3000'),
@@ -41,6 +45,16 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+// Hosting panels often keep comments or spaces pasted after an ID
+// (e.g. "123456789012345678   # #welcome"). Keep only the ID itself.
+for (const key of Object.keys(parsed.data)) {
+  if (key.endsWith('_ID') && key !== 'DISCORD_CLIENT_ID') {
+    parsed.data[key] = (String(parsed.data[key]).match(/\d{17,20}/) || [''])[0];
+  }
+}
+parsed.data.DISCORD_CLIENT_ID = (String(parsed.data.DISCORD_CLIENT_ID).match(/\d{17,20}/) || [parsed.data.DISCORD_CLIENT_ID.trim()])[0];
+parsed.data.DISCORD_TOKEN = parsed.data.DISCORD_TOKEN.trim().split(/\s+/)[0];
+
 const config = {
   token: parsed.data.DISCORD_TOKEN,
   clientId: parsed.data.DISCORD_CLIENT_ID,
@@ -48,7 +62,10 @@ const config = {
   redirectUri: parsed.data.DISCORD_REDIRECT_URI,
   mongoUri: parsed.data.MONGO_URI,
   ownerId: parsed.data.OWNER_ID,
-  transcriptChannelId: process.env.TRANSCRIPT_CHANNEL_ID || '',
+  transcriptChannelId: parsed.data.TRANSCRIPT_CHANNEL_ID,
+  applicationLogChannelId: parsed.data.APPLICATION_LOG_CHANNEL_ID,
+  applicationCategoryId: parsed.data.APPLICATION_CATEGORY_ID,
+  supportCategoryId: parsed.data.SUPPORT_CATEGORY_ID,
   supportRoleId: parsed.data.SUPPORT_ROLE_ID,
   memberRoleId: parsed.data.MEMBER_ROLE_ID,
   founderRoleId: parsed.data.FOUNDER_ROLE_ID,
@@ -71,8 +88,8 @@ const config = {
   supportChannelId: parsed.data.SUPPORT_CHANNEL_ID,
   guildId: parsed.data.GUILD_ID,
   // Application requirements. Change MIN_LEVEL / MIN_WINS in your env, then re-post the panel with /ticket.
-  minLevel: parseInt(parsed.data.MIN_LEVEL, 10) || 35,
-  minWins: parseInt(parsed.data.MIN_WINS, 10) || 50,
+  minLevel: parseInt(String(parsed.data.MIN_LEVEL).replace(/[^0-9]/g, ''), 10) || 35,
+  minWins: parseInt(String(parsed.data.MIN_WINS).replace(/[^0-9]/g, ''), 10) || 50,
   port: parseInt(parsed.data.PORT, 10) || 3000,
 
 

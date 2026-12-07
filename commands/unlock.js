@@ -9,7 +9,7 @@ async function execute(message) {
   try {
     await message.channel.permissionOverwrites.edit(message.guild.roles.everyone, { SendMessages: null });
     await message.reply({ embeds: [vx.card({
-      module: 'staff', tone: 'green', icon: 'yes',
+      module: 'staff', tone: 'green', icon: 'unlock',
       title: 'channel unlocked', sub: `unlocked by ${message.author.username}`,
       body: '> Chat is open again.',
     })] });

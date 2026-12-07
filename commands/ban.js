@@ -3,6 +3,7 @@
 const ui = require('../utils/ui');
 const vx = require('../utils/vx');
 const { hasAnyAdminRole } = require('../config/roles');
+const { canModerate, canManageRole } = require('../utils/perms');
 
 const pending = new Map();
 
@@ -23,9 +24,9 @@ function buildBanResultEmbed(target, moderator, reason, action = 'ban') {
     sub: banned ? 'removed from vx nation' : 'they can rejoin vx nation',
     thumb: target.displayAvatarURL?.({ size: 256 }),
     body: vx.rows([
-      ['circle', 'user', `<@${target.id}> ${vx.code(target.id)}`],
-      ['triangle', 'by', `<@${moderator.id}>`],
-      ['square', 'reason', reason || 'none given'],
+      ['member', 'user', `<@${target.id}> ${vx.code(target.id)}`],
+      ['staff', 'by', `<@${moderator.id}>`],
+      ['note', 'reason', reason || 'none given'],
     ]),
   });
 }
@@ -53,6 +54,12 @@ async function execute(message, args) {
     return message.reply({ embeds: [ui.error('who?', 'Mention someone or paste their user ID.', '/ban user reason')] });
   }
 
+  const tm = await message.guild.members.fetch(target.id).catch(() => null);
+  const chk = canModerate(message.member, tm || null);
+  if (target.id === message.author.id) return message.reply({ embeds: [ui.error("can't ban them", "You can't ban yourself.")] });
+  if (!chk.ok) return message.reply({ embeds: [ui.error("can't ban them", chk.why)] });
+  if (tm && !tm.bannable) return message.reply({ embeds: [ui.error("can't ban them", 'Their role is above mine. Drag VX Bot higher in Server Settings > Roles.')] });
+
   const reasonArgs = message.mentions.users.first() ? args.slice(1) : args.slice(1);
   const reason = reasonArgs.join(' ') || null;
 
@@ -60,8 +67,8 @@ async function execute(message, args) {
     message.client,
     'ban this user?',
     vx.rows([
-      ['circle', 'user', `<@${target.id}> ${vx.code(target.tag)}`],
-      ['square', 'reason', reason || 'none given'],
+      ['member', 'user', `<@${target.id}> ${vx.code(target.tag)}`],
+      ['note', 'reason', reason || 'none given'],
     ]) + '\n-# this gets logged',
     `mod_confirm_${message.id}`,
     `mod_cancel_${message.id}`,

@@ -1,11 +1,11 @@
 'use strict';
 
-const { PermissionFlagsBits } = require('discord.js');
+const { hasAnyStaffRole } = require('../config/roles');
 const ui = require('../utils/ui');
 
 async function execute(message, args) {
-  if (!message.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
-    return message.reply({ embeds: [ui.noPerm(message.client, 'Manage Messages')] });
+  if (!hasAnyStaffRole(message.member)) {
+    return message.reply({ embeds: [ui.noPerm('Staff')] });
   }
 
   // ── Mode 1: Reply to a message → purge everything AFTER that message ────

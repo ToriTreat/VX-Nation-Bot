@@ -7,6 +7,7 @@ const { BY_NAME, json } = require('./definitions');
 const banners = require('../utils/banners');
 const logger = require('../utils/logger');
 const vx = require('../utils/vx');
+const perms = require('../utils/perms');
 
 // Order of options when rebuilding the "args" a ! command expects.
 const ARG_ORDER = {
@@ -14,6 +15,7 @@ const ARG_ORDER = {
   timeout: ['user', 'minutes', 'reason'], warn: ['user', 'reason'], warnings: ['user'],
   userinfo: ['user'], avatar: ['user'], purge: ['amount'], slowmode: ['seconds'],
   role: ['action', 'user', 'role'], say: ['message'], dm: ['user', 'message'],
+  config: ['setting', 'channel'], 'test-welcome': ['user'], 'setup-emojis': ['refresh'],
 };
 
 function buildMessage(interaction, def) {
@@ -26,6 +28,7 @@ function buildMessage(interaction, def) {
     const o = opts.get(key);
     if (!o) continue;
     if (o.user) { users.set(o.user.id, o.user); if (o.member) members.set(o.user.id, o.member); args.push(`<@${o.user.id}>`); }
+    else if (o.channel) { channels.set(o.channel.id, o.channel); args.push(`<#${o.channel.id}>`); }
     else if (o.role) { roles.set(o.role.id, o.role); args.push(`<@&${o.role.id}>`); }
     else if (o.value !== undefined) args.push(...String(o.value).split(/\s+/));
   }
@@ -66,7 +69,11 @@ function buildMessage(interaction, def) {
 async function handle(interaction) {
   const def = BY_NAME.get(interaction.commandName);
   if (!def) return;
-  await interaction.deferReply(def.silent ? { flags: MessageFlags.Ephemeral } : {});
+  if (!perms.canRun(interaction.member, interaction.commandName)) {
+    return interaction.reply({ embeds: [vx.noPerm(perms.needName(interaction.commandName))], flags: MessageFlags.Ephemeral }).catch(() => {});
+  }
+  global._vxCommandCount = (global._vxCommandCount || 0) + 1;
+  await interaction.deferReply(def.silent || def.private ? { flags: MessageFlags.Ephemeral } : {});
 
   const message = buildMessage(interaction, def);
   const args = message.content.split(/\s+/).slice(1);

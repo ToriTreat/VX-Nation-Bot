@@ -2,7 +2,9 @@
 
 // Slash command definitions for VX Bot v2.
 // Each one runs the same code as its ! prefix version.
-const { SlashCommandBuilder } = require('discord.js');
+const { SlashCommandBuilder, ChannelType } = require('discord.js');
+const { COMMANDS } = require('../utils/perms');
+const { KEYS } = require('../utils/settings');
 
 const user = (b, desc = 'The member', required = true) =>
   b.addUserOption((o) => o.setName('user').setDescription(desc).setRequired(required));
@@ -11,10 +13,12 @@ const reason = (b) =>
 
 // silent: the command posts its own message in the channel, so the slash
 // reply is a private "done" note instead of a public message.
+// private: the reply itself is only visible to the person who ran it.
 const DEFS = [
-  { silent: true, data: new SlashCommandBuilder().setName('help').setDescription('Show every VX Bot command') },
-  { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post the VX Nation rules (staff)') },
-  { silent: true, data: new SlashCommandBuilder().setName('ticket').setDescription('Post the clan application panel (staff)') },
+  { private: true, data: new SlashCommandBuilder().setName('help').setDescription('Browse VX Bot commands by topic') },
+  { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post the VX Nation rules (admin)') },
+  { silent: true, data: new SlashCommandBuilder().setName('ticket').setDescription('Post the clan application panel (admin)') },
+  { silent: true, data: new SlashCommandBuilder().setName('support').setDescription('Post the support ticket panel (admin)') },
   { data: new SlashCommandBuilder().setName('info').setDescription('VX Nation server info') },
   { data: new SlashCommandBuilder().setName('botinfo').setDescription('Bot status and uptime') },
   { data: new SlashCommandBuilder().setName('serverinfo').setDescription('Server overview and stats') },
@@ -30,7 +34,7 @@ const DEFS = [
   { data: new SlashCommandBuilder().setName('warn').setDescription('Give a member an official warning')
       .addUserOption((o) => o.setName('user').setDescription('Member to warn').setRequired(true))
       .addStringOption((o) => o.setName('reason').setDescription('Reason').setRequired(true)) },
-  { data: user(new SlashCommandBuilder().setName('warnings').setDescription("See a member's warnings"), 'Member (default: you)', false) },
+  { private: true, data: user(new SlashCommandBuilder().setName('warnings').setDescription('See your warnings (staff can check anyone)'), 'Member (staff only, default: you)', false) },
 
   { data: new SlashCommandBuilder().setName('purge').setDescription('Delete recent messages')
       .addIntegerOption((o) => o.setName('amount').setDescription('How many (1-100)').setRequired(true).setMinValue(1).setMaxValue(100)) },
@@ -45,11 +49,25 @@ const DEFS = [
       .addRoleOption((o) => o.setName('role').setDescription('Role').setRequired(true)) },
   { silent: true, data: new SlashCommandBuilder().setName('say').setDescription('Send a message as VX Bot (staff)')
       .addStringOption((o) => o.setName('message').setDescription('What to say').setRequired(true)) },
-  { data: new SlashCommandBuilder().setName('setup-emojis').setDescription('Upload the VX emoji set to this server (admin)') },
+  { private: true, data: new SlashCommandBuilder().setName('setup-emojis').setDescription('Upload the VX emoji set to this server (admin)')
+      .addBooleanOption((o) => o.setName('refresh').setDescription('Re-upload emojis the bot added before, to get the newest versions').setRequired(false)) },
+  { private: true, data: new SlashCommandBuilder().setName('config').setDescription('See or change which channels the bot uses (admin)')
+      .addStringOption((o) => o.setName('setting').setDescription('What to change (leave empty to see everything)').setRequired(false)
+        .addChoices(...Object.entries(KEYS).map(([value, k]) => ({ name: k.label, value }))))
+      .addChannelOption((o) => o.setName('channel').setDescription('The channel or category').setRequired(false)
+        .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildCategory)) },
+  { private: true, data: user(new SlashCommandBuilder().setName('test-welcome').setDescription('Send a test welcome message (admin)'), 'Who to welcome (default: you)', false) },
   { silent: true, data: new SlashCommandBuilder().setName('dm').setDescription('DM a member as VX Bot (staff)')
       .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
       .addStringOption((o) => o.setName('message').setDescription('Message').setRequired(true)) },
 ];
+
+// Hide staff/admin commands from the / menu for people without the matching
+// Discord permission. Server Settings > Integrations > VX Bot can override this.
+for (const d of DEFS) {
+  const hide = COMMANDS[d.data.name]?.hide;
+  if (hide) d.data.setDefaultMemberPermissions(hide);
+}
 
 const BY_NAME = new Map(DEFS.map((d) => [d.data.name, d]));
 

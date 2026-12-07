@@ -39,8 +39,8 @@ async function execute(message, args) {
     message.client,
     'lift this ban?',
     vx.rows([
-      ['circle', 'user', `<@${targetUser.id}> ${vx.code(targetUser.tag)}`],
-      ['square', 'reason', reason || 'none given'],
+      ['member', 'user', `<@${targetUser.id}> ${vx.code(targetUser.tag)}`],
+      ['note', 'reason', reason || 'none given'],
     ]) + '\n-# this gets logged',
     `mod_confirm_${message.id}`,
     `mod_cancel_${message.id}`,

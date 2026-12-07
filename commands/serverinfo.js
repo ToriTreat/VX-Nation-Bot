@@ -7,17 +7,17 @@ function buildServerInfoEmbed(guild) {
   const bots = guild.members.cache.filter((m) => m.user.bot).size;
   const clan = config.memberRoleId ? guild.roles.cache.get(config.memberRoleId)?.members.size : null;
   return vx.card({
-    module: 'info', icon: 'logo',
+    module: 'info', icon: 'stats',
     title: guild.name, sub: `created ${vx.ts(guild.createdTimestamp)}`,
     thumb: guild.iconURL({ size: 256 }),
     body: [
       vx.rows([
         ['crown', 'owner', `<@${guild.ownerId}>`],
-        ['member', 'members', vx.code(guild.memberCount - bots)],
+        ['users', 'members', vx.code(guild.memberCount - bots)],
         clan != null ? ['guard1', 'clan members', vx.code(clan)] : null,
-        ['circle', 'channels', vx.code(guild.channels.cache.size)],
-        ['triangle', 'roles', vx.code(guild.roles.cache.size - 1)],
-        ['square', 'boosts', vx.code(`${guild.premiumSubscriptionCount || 0} ・ tier ${guild.premiumTier}`)],
+        ['hash', 'channels', vx.code(guild.channels.cache.size)],
+        ['shield', 'roles', vx.code(guild.roles.cache.size - 1)],
+        ['level', 'boosts', vx.code(`${guild.premiumSubscriptionCount || 0} ・ tier ${guild.premiumTier}`)],
       ]),
     ],
   });

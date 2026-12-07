@@ -1,7 +1,7 @@
 'use strict';
 
 const vx = require('../utils/vx');
-const { hasAnyStaffRole } = require('../config/roles');
+const { hasAnyAdminRole } = require('../config/roles');
 
 // Edit these to match your clan's rules.
 const RULES = [
@@ -16,12 +16,12 @@ const RULES = [
 const SHAPES = ['circle', 'triangle', 'square'];
 
 async function execute(message) {
-  if (!hasAnyStaffRole(message.member)) return;
+  if (!hasAnyAdminRole(message.member)) return message.reply({ embeds: [vx.noPerm('Admin')] });
   const list = RULES.map(([t, d], i) =>
     `${vx.e(SHAPES[i % 3])} **${vx.code(String(i + 1).padStart(2, '0'))} ${t}**\n> ${d}`).join('\n\n');
 
   await message.channel.send({ embeds: [vx.card({
-    module: 'rules', tone: 'pink', icon: 'logo',
+    module: 'rules', tone: 'pink', icon: 'book',
     title: 'clan rules',
     sub: 'read them once. breaking them means a warn, timeout or removal.',
     body: [vx.divider(), '', list],

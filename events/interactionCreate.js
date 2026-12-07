@@ -15,6 +15,7 @@ const logger = require('../utils/logger');
 const ui = require('../utils/ui');
 const vx = require('../utils/vx');
 const banners = require('../utils/banners');
+const settings = require('../utils/settings');
 const { getPending, clearPending, buildBanResultEmbed } = require('../commands/ban');
 
 if (!global._vxInteractions) global._vxInteractions = new Map();
@@ -83,9 +84,19 @@ async function canManageTicket(interaction) {
   return (await ticketOwnerId(interaction.channel, interaction.client)) === interaction.user.id;
 }
 
+const TYPE = {
+  application: { category: 'application-category', logs: 'application-logs', topic: 'Application for' },
+  general:     { category: 'support-category',     logs: 'ticket-logs',      topic: 'Support ticket for' },
+};
+
 async function openTicketChannel(interaction, name, type, data = {}) {
   const { guild, user, client } = interaction;
-  const staff = staffRoleIds(guild);
+  const reviewers = type === 'application' && isSnowflake(config.applicationRoleId) && guild.roles.cache.has(config.applicationRoleId)
+    ? [config.applicationRoleId] : [];
+  const staff = [...new Set([...staffRoleIds(guild), ...reviewers])];
+  // Each ticket type has its own category. Old TICKET_CATEGORY_ID still works as a fallback.
+  const parentId = (await settings.get(guild.id, TYPE[type].category)) || config.ticketCategoryId || null;
+  const parent = parentId ? await guild.channels.fetch(parentId).catch(() => null) : null;
   const overwrites = [
     { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
     { id: user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles, PermissionFlagsBits.ReadMessageHistory] },
@@ -95,39 +106,74 @@ async function openTicketChannel(interaction, name, type, data = {}) {
   const channel = await guild.channels.create({
     name: name.slice(0, 100),
     type: ChannelType.GuildText,
-    parent: config.ticketCategoryId || null,
-    topic: `${type === 'application' ? 'Application' : 'Ticket'} for ${user.tag} (${user.id})`,
+    parent: parent?.id || null,
+    topic: `${TYPE[type].topic} ${user.tag} (${user.id})`,
     permissionOverwrites: overwrites,
   });
   const ticketId = 'VX-' + Date.now().toString(36).toUpperCase().slice(-6);
   if (dbOK()) {
     await Ticket.create({ ticketId, channelId: channel.id, guildId: guild.id, userId: user.id, username: user.username, type, data }).catch(() => {});
   }
-  return { channel, ticketId, staffPing: ROLES.SUPPORT || staff[0] };
+  const ping = type === 'application' ? (reviewers[0] || (isSnowflake(ROLES.SUPPORT) ? ROLES.SUPPORT : staff[0]))
+    : (isSnowflake(ROLES.SUPPORT) ? ROLES.SUPPORT : staff[0]);
+  return { channel, ticketId, staffPing: ping };
 }
 
-async function existingTicketFor(guild, userId) {
+// One open application and one open support ticket per person, tracked separately.
+async function existingTicketFor(guild, userId, type) {
   if (dbOK()) {
-    const t = await Ticket.findOne({ guildId: guild.id, userId, status: 'open' }).catch(() => null);
+    const t = await Ticket.findOne({ guildId: guild.id, userId, type, status: 'open' }).catch(() => null);
     if (t && guild.channels.cache.has(t.channelId)) return guild.channels.cache.get(t.channelId);
+    if (t) await Ticket.updateOne({ _id: t._id }, { status: 'closed', closedAt: new Date() }).catch(() => {});
   }
-  return guild.channels.cache.find((c) => c.topic?.includes(`(${userId})`) && c.isTextBased()) || null;
+  return guild.channels.cache.find((c) => c.isTextBased() && c.topic?.startsWith(TYPE[type].topic) && c.topic.includes(`(${userId})`)) || null;
 }
 
-async function sendTranscript(client, ticket, closer, channelName, msgs) {
-  if (!config.transcriptChannelId) return;
-  const ch = await client.channels.fetch(config.transcriptChannelId).catch(() => null);
+async function openSupportTicket(interaction, reasonValue) {
+  const { guild, user } = interaction;
+  const open = await existingTicketFor(guild, user.id, 'general');
+  if (open) return interaction.reply({ embeds: [ui.warning('already open', `You already have a support ticket: ${open}`)], ephemeral: true });
+  await interaction.deferReply({ ephemeral: true });
+
+  const { REASONS } = require('../commands/support');
+  const reason = REASONS.find((r) => r[0] === reasonValue) || REASONS[REASONS.length - 1];
+  const slug = user.username.toLowerCase().replace(/[^a-z0-9]/g, '') || user.id;
+  const { channel, ticketId, staffPing } = await openTicketChannel(interaction, `support-${slug}`, 'general', { reason: reason[0] });
+  await channel.send({
+    content: `<@${user.id}>${staffPing ? ` <@&${staffPing}>` : ''}`,
+    embeds: [vx.card({
+      module: 'support', icon: 'headset',
+      title: 'support ticket', sub: `${ticketId} ・ staff will be with you soon`,
+      body: vx.rows([
+        ['member', 'opened by', `<@${user.id}>`],
+        [reason[3], 'about', reason[1]],
+        ['info', 'tip', reason[0] === 'report'
+          ? 'say who, what happened, and post screenshots or clips'
+          : 'say what you need in one message, it gets answered faster'],
+      ]),
+      banner: false,
+    })],
+    components: [ticketRow('general')],
+  });
+  return interaction.editReply({ embeds: [ui.success('ticket opened', `Head over to ${channel}.`)] });
+}
+
+async function sendTranscript(client, ticket, closer, channelName, msgs, guild) {
+  const type = ticket?.type === 'application' ? 'application' : 'general';
+  const id = (await settings.get(guild.id, TYPE[type].logs)) || (await settings.get(guild.id, 'ticket-logs'));
+  if (!id) return;
+  const ch = await client.channels.fetch(id).catch(() => null);
   if (!ch) return;
 
   const embed = vx.card({
     client, module: 'tickets', icon: 'note',
-    title: 'ticket closed', sub: `#${channelName}`,
+    title: type === 'application' ? 'application closed' : 'support ticket closed', sub: `#${channelName}`,
     body: vx.rows([
-      ['circle', 'ticket', vx.code(ticket?.ticketId || 'unknown')],
-      ['circle', 'type', vx.code(ticket?.type || 'general')],
-      ['triangle', 'opened by', ticket?.userId ? `<@${ticket.userId}>` : 'unknown'],
-      ['triangle', 'closed by', `<@${closer.id}>`],
-      ['square', 'messages', vx.code(msgs.length)],
+      ['ticket', 'ticket', vx.code(ticket?.ticketId || 'unknown')],
+      ['note', 'type', vx.code(ticket?.type || 'general')],
+      ['member', 'opened by', ticket?.userId ? `<@${ticket.userId}>` : 'unknown'],
+      ['staff', 'closed by', `<@${closer.id}>`],
+      ['mail', 'messages', vx.code(msgs.length)],
     ]),
     banner: false,
   });
@@ -180,9 +226,9 @@ function applicationEmbed(user, a) {
       '',
       vx.rows([
         ['member', 'discord', `<@${user.id}> ・ account ${vx.ts(user.createdTimestamp)}`],
-        ['circle', 'roblox', `[${a.roblox}](https://www.roblox.com/search/users?keyword=${encodeURIComponent(a.roblox)})`],
-        ['triangle', 'level', `${vx.code(a.levelRaw)} ${vx.e(okLevel ? 'yes' : 'no')} ・ need ${config.minLevel}+`],
-        ['square', 'wins', `${vx.code(a.winsRaw)} ${vx.e(okWins ? 'yes' : 'no')} ・ need ${config.minWins}+`],
+        ['gamepad', 'roblox', `[${a.roblox}](https://www.roblox.com/search/users?keyword=${encodeURIComponent(a.roblox)})`],
+        ['level', 'level', `${vx.code(a.levelRaw)} ${vx.e(okLevel ? 'yes' : 'no')} ・ need ${config.minLevel}+`],
+        ['trophy', 'wins', `${vx.code(a.winsRaw)} ${vx.e(okWins ? 'yes' : 'no')} ・ need ${config.minWins}+`],
       ]),
       a.notes ? `\n${vx.e('note')} **${vx.sc('notes')}**\n> ${a.notes.replace(/\n/g, '\n> ')}` : null,
       '',
@@ -210,37 +256,28 @@ module.exports = {
       if (!guild) return;
       vx.bind(client);
 
+      // ── dropdowns ──────────────────────────────────────────────────────────
+      if (interaction.isStringSelectMenu()) {
+        if (customId.startsWith('vx_help:')) return require('../commands/help').onSelect(interaction);
+        if (customId === 'vx_support_reason') {
+          await openSupportTicket(interaction, interaction.values[0]);
+          // reset the dropdown so the same option can be picked again
+          await interaction.message.edit({ components: interaction.message.components }).catch(() => {});
+          return;
+        }
+        return;
+      }
+
       // ── buttons ────────────────────────────────────────────────────────────
       if (interaction.isButton()) {
         if (customId === 'vx_apply_open_modal') {
-          const open = await existingTicketFor(guild, user.id);
-          if (open) return interaction.reply({ embeds: [ui.warning('already open', `You already have a ticket: ${open}`)], ephemeral: true });
+          const open = await existingTicketFor(guild, user.id, 'application');
+          if (open) return interaction.reply({ embeds: [ui.warning('already applied', `Your application is still open: ${open}`)], ephemeral: true });
           return interaction.showModal(applicationModal());
         }
 
-        if (customId === 'vx_general_support') {
-          const open = await existingTicketFor(guild, user.id);
-          if (open) return interaction.reply({ embeds: [ui.warning('already open', `You already have a ticket: ${open}`)], ephemeral: true });
-          await interaction.deferReply({ ephemeral: true });
-          const slug = user.username.toLowerCase().replace(/[^a-z0-9]/g, '');
-          const { channel, ticketId, staffPing } = await openTicketChannel(interaction, `ticket-${slug}`, 'general');
-          await channel.send({
-            content: `<@${user.id}>${staffPing ? ` <@&${staffPing}>` : ''}`,
-            embeds: [vx.card({
-              module: 'tickets', icon: 'ticket',
-              title: 'ticket opened', sub: `${ticketId} ・ staff will be with you soon`,
-              body: [
-                vx.rows([
-                  ['circle', 'opened by', `<@${user.id}>`],
-                  ['square', 'tip', 'say what you need in one message, it gets answered faster'],
-                ]),
-              ],
-              banner: false,
-            })],
-            components: [ticketRow('general')],
-          });
-          return interaction.editReply({ embeds: [ui.success('ticket opened', `Head over to ${channel}.`)] });
-        }
+        // Button from older panels. New panels use the /support dropdown.
+        if (customId === 'vx_general_support') return openSupportTicket(interaction, 'other');
 
         if (customId === 'vx_accept_applicant' || customId === 'vx_deny_applicant') {
           const member = await guild.members.fetch(user.id).catch(() => null);
@@ -268,9 +305,9 @@ module.exports = {
             module: 'applications', tone: 'green', icon: 'yes',
             title: 'accepted', sub: 'welcome to the clan',
             body: vx.rows([
-              ['circle', 'player', applicant ? `<@${applicant.id}>` : 'left the server'],
-              ['triangle', 'by', `<@${user.id}>`],
-              ['square', 'roles', roleNote],
+              ['member', 'player', applicant ? `<@${applicant.id}>` : 'left the server'],
+              ['staff', 'by', `<@${user.id}>`],
+              ['shield', 'roles', roleNote],
             ]),
             banner: false,
           })] });
@@ -339,7 +376,7 @@ module.exports = {
 
           if (ticket) Object.assign(ticket, { status: 'closed', closedAt: new Date(), closedBy: user.id, transcript: msgs }), await ticket.save().catch(() => {});
           if (dbOK()) await Log.create({ action: 'ticket_close', userId: ticket?.userId ?? user.id, moderatorId: user.id, details: { ticketId: ticket?.ticketId }, guildId: guild.id }).catch(() => {});
-          await sendTranscript(client, ticket, user, interaction.channel.name, msgs);
+          await sendTranscript(client, ticket, user, interaction.channel.name, msgs, guild);
           claimedTickets.delete(interaction.channel.id);
           setTimeout(() => interaction.channel?.delete().catch(() => {}), 5000);
           return;
@@ -385,8 +422,8 @@ module.exports = {
             client, module: 'tickets', tone: 'amber', icon: 'staff',
             title: 'ticket claimed', sub: 'frozen. only founders and the claimer can talk.',
             body: vx.rows([
-              ['circle', 'claimed by', `<@${user.id}>`],
-              ['square', 'owner', includeUser ? 'can see, can\'t talk' : 'hidden'],
+              ['staff', 'claimed by', `<@${user.id}>`],
+              ['member', 'owner', includeUser ? 'can see, can\'t talk' : 'hidden'],
             ]),
             banner: false,
           })] }).catch(() => {});
@@ -414,7 +451,7 @@ module.exports = {
           await interaction.channel.send({ embeds: [vx.card({
             client, module: 'tickets', tone: 'green', icon: 'yes',
             title: 'ticket unclaimed', sub: 'open to all staff again',
-            body: vx.rows([['circle', 'by', `<@${user.id}>`]]),
+            body: vx.rows([['staff', 'by', `<@${user.id}>`]]),
             banner: false,
           })] }).catch(() => {});
           return;
@@ -455,12 +492,23 @@ module.exports = {
             module: 'applications', tone: 'red', icon: 'no',
             title: 'denied', sub: `you can apply again once you hit lvl ${config.minLevel}+ and ${config.minWins}+ wins`,
             body: vx.rows([
-              ['circle', 'player', applicantId ? `<@${applicantId}>` : 'unknown'],
-              ['triangle', 'by', `<@${user.id}>`],
-              ['square', 'reason', reason || 'none given'],
+              ['member', 'player', applicantId ? `<@${applicantId}>` : 'unknown'],
+              ['staff', 'by', `<@${user.id}>`],
+              ['note', 'reason', reason || 'none given'],
             ]),
             banner: false,
           })] });
+          const applicant = applicantId ? await client.users.fetch(applicantId).catch(() => null) : null;
+          applicant?.send({ embeds: [vx.card({
+            client, module: 'applications', tone: 'red', icon: 'no',
+            title: 'application denied', sub: 'your vx nation application didn\'t go through this time',
+            body: [
+              vx.rows([['note', 'reason', reason || 'none given']]),
+              '',
+              `> You can apply again once you hit lvl **${config.minLevel}+** and **${config.minWins}+** wins.`,
+            ],
+            banner: false,
+          })] }).catch(() => {});
           return;
         }
       }

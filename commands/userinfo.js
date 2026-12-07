@@ -22,9 +22,9 @@ function buildUserInfoEmbed(member) {
     thumb: user.displayAvatarURL({ size: 256 }),
     body: [
       vx.rows([
-        ['circle', 'vx status', status],
-        ['triangle', 'account made', vx.ts(user.createdTimestamp)],
-        inServer ? ['square', 'joined', vx.ts(member.joinedTimestamp)] : null,
+        ['shield', 'vx status', status],
+        ['calendar', 'account made', vx.ts(user.createdTimestamp)],
+        inServer ? ['join', 'joined', vx.ts(member.joinedTimestamp)] : null,
       ]),
       roles.length ? `\n${vx.e('arrow')} **${vx.sc('roles')}**\n${roles.slice(0, 15).join(' ')}` : null,
     ],

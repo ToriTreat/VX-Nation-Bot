@@ -1,56 +1,95 @@
+'use strict';
+
+const { PermissionFlagsBits: P } = require('discord.js');
+const mongoose = require('mongoose');
 const User = require('../database/models/User');
 const config = require('../config/bot');
 const logger = require('../utils/logger');
 const banners = require('../utils/banners');
+const settings = require('../utils/settings');
 const vx = require('../utils/vx');
+
+const NEEDED = [
+  [P.ViewChannel, 'View Channel'],
+  [P.SendMessages, 'Send Messages'],
+  [P.EmbedLinks, 'Embed Links'],
+  [P.AttachFiles, 'Attach Files'],
+];
+
+function buildWelcome(member, { rulesId, applyId }) {
+  const rules = rulesId ? `<#${rulesId}>` : 'the rules channel';
+  const apply = applyId ? `<#${applyId}>` : 'the applications channel';
+  const player = String(member.guild.memberCount).padStart(3, '0');
+
+  return vx.card({
+    client: member.client,
+    image: banners.url('welcome'),
+    module: 'welcome', tone: 'pink', icon: 'guard2',
+    title: `player ${player} has entered`,
+    sub: `welcome to vx nation, ${member.user.username}`,
+    thumb: member.user.displayAvatarURL({ size: 256 }),
+    body: [
+      vx.divider(),
+      '',
+      vx.rows([
+        ['book', 'read', rules],
+        ['ticket', 'apply', `${apply} ・ lvl ${config.minLevel}+ and ${config.minWins}+ wins`],
+        ['image', 'proof', 'have a leaderboard screenshot or clip ready'],
+      ]),
+      '',
+      `-# ${vx.e('calendar')} account made ${vx.ts(member.user.createdTimestamp)}`,
+    ],
+  });
+}
+
+// Sends the welcome card. Returns { ok, reason } so /test-welcome can say
+// exactly what's wrong instead of failing silently.
+async function sendWelcome(member) {
+  const channelId = await settings.get(member.guild.id, 'welcome-channel');
+  if (!channelId) return { ok: false, reason: 'No welcome channel set. Run `/config welcome-channel #channel` or set WELCOME_CHANNEL_ID.' };
+
+  const channel = member.guild.channels.cache.get(channelId)
+    || await member.guild.channels.fetch(channelId).catch(() => null);
+  if (!channel) return { ok: false, reason: `Channel \`${channelId}\` doesn't exist in this server. Copy the ID again (right-click the channel > Copy Channel ID).` };
+  if (!channel.isTextBased()) return { ok: false, reason: `${channel} isn't a text channel.` };
+
+  const me = member.guild.members.me || await member.guild.members.fetchMe().catch(() => null);
+  const perms = me && channel.permissionsFor(me);
+  const missing = NEEDED.filter(([bit]) => !perms?.has(bit)).map(([, name]) => name);
+  if (missing.length) return { ok: false, reason: `I'm missing **${missing.join(', ')}** in ${channel}. Give the VX Bot role those permissions there.` };
+
+  const [rulesId, applyId] = await Promise.all([
+    settings.get(member.guild.id, 'rules-channel'),
+    settings.get(member.guild.id, 'applications-channel'),
+  ]);
+
+  try {
+    await channel.send({
+      content: `<@${member.id}>`,
+      embeds: [buildWelcome(member, { rulesId, applyId })],
+      files: [banners.file('welcome')],
+      allowedMentions: { users: [member.id] },
+    });
+    return { ok: true, channel };
+  } catch (err) {
+    return { ok: false, reason: `Discord refused the message: ${err.message}` };
+  }
+}
 
 module.exports = {
   name: 'guildMemberAdd',
+  buildWelcome,
+  sendWelcome,
   async execute(member) {
     if (member.user.bot) return;
 
     // Give the clan role back to people who were already accepted before
-    try {
-      const user = await User.findOne({ discordId: member.id, verified: true });
-      if (user && config.memberRoleId) await member.roles.add(config.memberRoleId).catch(() => {});
-    } catch (err) {
-      logger.error(`Role restore check failed: ${err.message}`);
+    if (config.memberRoleId && mongoose.connection.readyState === 1) {
+      const user = await User.findOne({ discordId: member.id, verified: true }).catch(() => null);
+      if (user) await member.roles.add(config.memberRoleId).catch(() => {});
     }
 
-    const channelId = config.welcomeChannelId;
-    if (!channelId) return;
-    const channel = member.guild.channels.cache.get(channelId);
-    if (!channel?.isTextBased()) return;
-
-    const apply = config.verifyChannelId ? `<#${config.verifyChannelId}>` : 'the applications channel';
-    const rules = config.rulesChannelId ? `<#${config.rulesChannelId}>` : 'the rules';
-    const player = String(member.guild.memberCount).padStart(3, '0');
-
-    const embed = vx.card({
-      image: banners.url('welcome'),
-      client: member.client,
-      module: 'welcome', tone: 'pink', icon: 'guard2',
-      title: `player ${player} has entered`,
-      sub: `welcome to vx nation, ${member.user.username}`,
-      thumb: member.user.displayAvatarURL({ size: 256 }),
-      body: [
-        vx.divider(),
-        '',
-        vx.rows([
-          ['circle', 'read', rules],
-          ['triangle', 'apply', `${apply} ・ lvl ${config.minLevel}+ and ${config.minWins}+ wins`],
-          ['square', 'proof', 'have a leaderboard screenshot or clip ready'],
-        ]),
-        '',
-        `-# account made ${vx.ts(member.user.createdTimestamp)}`,
-      ],
-    });
-
-    await channel.send({
-      content: `<@${member.id}>`,
-      embeds: [embed],
-      files: [banners.file('welcome')],
-      allowedMentions: { users: [member.id] },
-    }).catch((err) => logger.error(`Welcome message failed: ${err.message}`));
+    const res = await sendWelcome(member).catch((err) => ({ ok: false, reason: err.message }));
+    if (!res.ok) logger.warn(`Welcome for ${member.user.tag} not sent: ${res.reason}`);
   },
 };

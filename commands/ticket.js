@@ -1,5 +1,7 @@
 'use strict';
 
+// Application panel. Members press Apply, fill in their stats and get a
+// private application ticket. Support tickets live in /support.
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const config = require('../config/bot');
 const vx = require('../utils/vx');
@@ -15,28 +17,26 @@ function buildApplicationPanelEmbed() {
       '',
       `${vx.e('guard2')} **${vx.sc('requirements')}**`,
       vx.rows([
-        ['circle', 'level', `${vx.code(`${minLevel}+`)} in Ink Game`],
-        ['triangle', 'wins', `${vx.code(`${minWins}+`)} total`],
-        ['square', 'proof', 'screenshot or video of the leaderboard'],
+        ['level', 'level', `${vx.code(`${minLevel}+`)} in Ink Game`],
+        ['trophy', 'wins', `${vx.code(`${minWins}+`)} total`],
+        ['image', 'proof', 'screenshot or video of the leaderboard'],
       ]),
       '',
       `${vx.e('guard3')} **${vx.sc('how it works')}**`,
       `> ${vx.code('1')} press **Apply** and fill in your stats`,
-      `> ${vx.code('2')} a private ticket opens for you`,
+      `> ${vx.code('2')} a private application channel opens for you`,
       `> ${vx.code('3')} drop your proof there (level, wins, username visible)`,
       `> ${vx.code('4')} staff checks it and gives you your roles`,
       '',
-      '-# no proof, no entry. edited screenshots get you blacklisted.',
+      `-# ${vx.e('lock')} no proof, no entry. edited screenshots get you blacklisted.`,
     ],
   });
 }
 
 function buildPanelRow() {
   const apply = new ButtonBuilder().setCustomId('vx_apply_open_modal').setLabel('Apply').setStyle(ButtonStyle.Danger);
-  const help = new ButtonBuilder().setCustomId('vx_general_support').setLabel('Other questions').setStyle(ButtonStyle.Secondary);
   const ae = vx.btnEmoji('ticket'); if (ae) apply.setEmoji(ae);
-  const he = vx.btnEmoji('note'); if (he) help.setEmoji(he);
-  return new ActionRowBuilder().addComponents(apply, help);
+  return new ActionRowBuilder().addComponents(apply);
 }
 
 async function execute(message) {
