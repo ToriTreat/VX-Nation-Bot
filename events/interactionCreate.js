@@ -5,6 +5,7 @@ const {
   AttachmentBuilder, ModalBuilder, TextInputBuilder, TextInputStyle,
 } = require('discord.js');
 const mongoose = require('mongoose');
+const { createTranscript } = require('discord-html-transcripts');
 const { tryClaim } = require('../utils/dedup');
 const Ticket = require('../database/models/Ticket');
 const Log = require('../database/models/Log');
@@ -21,14 +22,12 @@ const { getPending, clearPending, buildBanResultEmbed } = require('../commands/b
 if (!global._vxInteractions) global._vxInteractions = new Map();
 
 const ticketClosePending = new Map(); // channelId -> { clickerId, ts }
-const pendingClaim = new Map();       // channelId -> { clickerId, panelMsgId, ts }
-const claimedTickets = new Map();     // channelId -> { claimerId, userId, includeUser }
+const frozenTickets = new Set();      // channelIds currently frozen
 
 setInterval(() => {
   const now = Date.now();
   for (const [id, t] of global._vxInteractions) if (now - t > 30_000) global._vxInteractions.delete(id);
   for (const [id, e] of ticketClosePending) if (now - e.ts > 60_000) ticketClosePending.delete(id);
-  for (const [id, e] of pendingClaim) if (now - e.ts > 120_000) pendingClaim.delete(id);
 }, 60_000).unref();
 
 const dbOK = () => mongoose.connection.readyState === 1;
@@ -46,7 +45,7 @@ function button(id, label, style, slot) {
 }
 
 // ── ticket helpers ───────────────────────────────────────────────────────────
-function ticketRow(type, claimed = false) {
+function ticketRow(type, frozen = false) {
   const row = new ActionRowBuilder();
   if (type === 'application') {
     row.addComponents(
@@ -55,9 +54,9 @@ function ticketRow(type, claimed = false) {
     );
   }
   row.addComponents(
-    claimed
-      ? button('ticket_unclaim', 'Unclaim', ButtonStyle.Secondary, 'staff')
-      : button('ticket_claim', 'Claim', ButtonStyle.Secondary, 'staff'),
+    frozen
+      ? button('ticket_unfreeze', 'Unfreeze', ButtonStyle.Primary, 'unlock')
+      : button('ticket_freeze', 'Freeze', ButtonStyle.Secondary, 'freeze'),
     button('ticket_close', 'Close', ButtonStyle.Secondary, 'lock'),
   );
   return row;
@@ -135,7 +134,7 @@ async function openSupportTicket(interaction, reasonValue) {
   if (open) return interaction.reply({ embeds: [ui.warning('already open', `You already have a support ticket: ${open}`)], ephemeral: true });
   await interaction.deferReply({ ephemeral: true });
 
-  const { REASONS } = require('../commands/support');
+  const { REASONS } = require('../config/support');
   const reason = REASONS.find((r) => r[0] === reasonValue) || REASONS[REASONS.length - 1];
   const slug = user.username.toLowerCase().replace(/[^a-z0-9]/g, '') || user.id;
   const { channel, ticketId, staffPing } = await openTicketChannel(interaction, `support-${slug}`, 'general', { reason: reason[0] });
@@ -143,14 +142,14 @@ async function openSupportTicket(interaction, reasonValue) {
     content: `<@${user.id}>${staffPing ? ` <@&${staffPing}>` : ''}`,
     embeds: [vx.card({
       module: 'support', icon: 'headset',
-      title: 'support ticket', sub: `${ticketId} ・ staff will be with you soon`,
-      body: vx.rows([
+      title: 'support ticket', sub: ticketId,
+      body: [`${vx.e('typing')} staff will be with you soon`, '', vx.rows([
         ['member', 'opened by', `<@${user.id}>`],
         [reason[3], 'about', reason[1]],
         ['info', 'tip', reason[0] === 'report'
           ? 'say who, what happened, and post screenshots or clips'
           : 'say what you need in one message, it gets answered faster'],
-      ]),
+      ])],
       banner: false,
     })],
     components: [ticketRow('general')],
@@ -158,44 +157,62 @@ async function openSupportTicket(interaction, reasonValue) {
   return interaction.editReply({ embeds: [ui.success('ticket opened', `Head over to ${channel}.`)] });
 }
 
-async function sendTranscript(client, ticket, closer, channelName, msgs, guild) {
+// Builds a Discord-looking HTML transcript (messages, embeds, images, buttons)
+// that opens in any browser. Images are saved inside the file so they never
+// expire. If that makes the file too big for Discord, it's rebuilt without them.
+async function buildHtmlTranscript(channel, ticket) {
+  const filename = `transcript-${(ticket?.ticketId || channel.name).replace(/[^a-z0-9-]/gi, '-')}.html`;
+  const opts = { limit: -1, filename, poweredBy: false, hydrate: true, footerText: 'VX Nation  ・  {number} message{s}' };
+  try {
+    let file = await createTranscript(channel, { ...opts, saveImages: true });
+    if (file.attachment?.length > 9.5 * 1024 * 1024) file = await createTranscript(channel, { ...opts, saveImages: false });
+    return file;
+  } catch (err) {
+    logger.warn(`HTML transcript failed for #${channel.name}: ${err.message}`);
+    return null;
+  }
+}
+
+async function sendTranscript(client, ticket, closer, channelName, msgs, guild, htmlFile) {
   const type = ticket?.type === 'application' ? 'application' : 'general';
   const id = (await settings.get(guild.id, TYPE[type].logs)) || (await settings.get(guild.id, 'ticket-logs'));
   if (!id) return;
   const ch = await client.channels.fetch(id).catch(() => null);
   if (!ch) return;
 
+  // who talked and how much
+  const counts = new Map();
+  for (const m of msgs) if (!m.bot) counts.set(m.authorId, (counts.get(m.authorId) || 0) + 1);
+  const people = [...counts.entries()].sort((x, y) => y[1] - x[1]).slice(0, 8)
+    .map(([uid, n]) => `<@${uid}> ${vx.code(n)}`).join('  ');
+
   const embed = vx.card({
     client, module: 'tickets', icon: 'note',
     title: type === 'application' ? 'application closed' : 'support ticket closed', sub: `#${channelName}`,
-    body: vx.rows([
-      ['ticket', 'ticket', vx.code(ticket?.ticketId || 'unknown')],
-      ['note', 'type', vx.code(ticket?.type || 'general')],
-      ['member', 'opened by', ticket?.userId ? `<@${ticket.userId}>` : 'unknown'],
-      ['staff', 'closed by', `<@${closer.id}>`],
-      ['mail', 'messages', vx.code(msgs.length)],
-    ]),
+    body: [
+      vx.rows([
+        ['ticket', 'ticket', vx.code(ticket?.ticketId || 'unknown')],
+        ['note', 'type', vx.code(type === 'application' ? 'application' : 'support')],
+        ['member', 'opened by', ticket?.userId ? `<@${ticket.userId}>` : 'unknown'],
+        ['staff', 'closed by', `<@${closer.id}>`],
+        ['mail', 'messages', vx.code(msgs.length)],
+        people ? ['users', 'talked', people] : null,
+      ]),
+      '',
+      htmlFile
+        ? `-# ${vx.e('book')} download the file below and open it in your browser to read the whole ticket, embeds and images included`
+        : `-# ${vx.e('warn')} the html transcript couldn't be made, a text copy is attached instead`,
+    ],
     banner: false,
   });
 
-  const rule = '-'.repeat(54);
-  const fmt = (d) => new Date(d).toISOString().replace('T', ' ').slice(0, 19);
-  const text = [
-    rule, '  VX NATION  //  TICKET TRANSCRIPT', rule, '',
-    `  Ticket    : ${ticket?.ticketId || 'unknown'}`,
-    `  Type      : ${ticket?.type || 'general'}`,
-    `  Channel   : #${channelName}`,
-    `  Opened by : ${ticket?.username || 'unknown'} (${ticket?.userId || '?'})`,
-    `  Closed by : ${closer.tag} (${closer.id})`,
-    `  Closed at : ${fmt(Date.now())} UTC`, '', rule, '',
-    ...(msgs.length ? msgs.map((m) => `  [${fmt(m.timestamp)}] ${m.author}\n  ${m.content}\n`) : ['  (no messages)']),
-    rule, '  END', rule,
-  ].join('\n');
-
-  const file = new AttachmentBuilder(Buffer.from(text, 'utf-8'), {
-    name: `transcript-${(ticket?.ticketId || channelName).replace(/[^a-z0-9-]/gi, '-')}.txt`,
-  });
-  await ch.send({ embeds: [embed], files: [file] }).catch(() => {});
+  let file = htmlFile;
+  if (!file) {
+    const fmt = (d) => new Date(d).toISOString().replace('T', ' ').slice(0, 19);
+    const text = msgs.map((m) => `[${fmt(m.timestamp)}] ${m.author}: ${m.content}`).join('\n') || '(no messages)';
+    file = new AttachmentBuilder(Buffer.from(text, 'utf-8'), { name: `transcript-${(ticket?.ticketId || channelName).replace(/[^a-z0-9-]/gi, '-')}.txt` });
+  }
+  await ch.send({ embeds: [embed], files: [file], allowedMentions: { parse: [] } }).catch((err) => logger.warn(`Transcript not sent: ${err.message}`));
 }
 
 // ── application modal ────────────────────────────────────────────────────────
@@ -365,95 +382,68 @@ module.exports = {
           if (!(await canManageTicket(interaction))) return interaction.reply({ embeds: [ui.noPerm('Staff or the ticket owner')], ephemeral: true });
           ticketClosePending.delete(interaction.channel.id);
           await interaction.update({
-            embeds: [vx.card({ module: 'tickets', icon: 'lock', title: 'closing', sub: `deleting this channel ${vx.ts(Date.now() + 5000)}`, banner: false })],
+            embeds: [vx.card({ module: 'tickets', icon: 'loading', title: 'closing', sub: `deleting this channel ${vx.ts(Date.now() + 5000)}`, banner: false })],
             components: [],
           });
 
           const ticket = await findTicket(interaction.channel.id);
-          const fetched = await interaction.channel.messages.fetch({ limit: 100 }).catch(() => new Map());
-          const msgs = [...fetched.values()].filter((m) => !m.system).sort((a, b) => a.createdTimestamp - b.createdTimestamp)
-            .map((m) => ({ author: m.author?.tag || 'unknown', content: m.content || (m.attachments.size ? m.attachments.map((x) => x.url).join(' ') : '[embed]'), timestamp: m.createdAt }));
+          const htmlFile = await buildHtmlTranscript(interaction.channel, ticket);
+          const all = [];
+          let before;
+          for (let i = 0; i < 20; i++) { // up to 2000 messages
+            const page = await interaction.channel.messages.fetch({ limit: 100, before }).catch(() => null);
+            if (!page?.size) break;
+            all.push(...page.values());
+            before = page.last().id;
+            if (page.size < 100) break;
+          }
+          const msgs = all.filter((m) => !m.system).sort((a, b) => a.createdTimestamp - b.createdTimestamp)
+            .map((m) => ({ author: m.author?.tag || 'unknown', authorId: m.author?.id, bot: !!m.author?.bot, content: m.content || (m.attachments.size ? m.attachments.map((x) => x.url).join(' ') : '[embed]'), timestamp: m.createdAt }));
 
           if (ticket) Object.assign(ticket, { status: 'closed', closedAt: new Date(), closedBy: user.id, transcript: msgs }), await ticket.save().catch(() => {});
           if (dbOK()) await Log.create({ action: 'ticket_close', userId: ticket?.userId ?? user.id, moderatorId: user.id, details: { ticketId: ticket?.ticketId }, guildId: guild.id }).catch(() => {});
-          await sendTranscript(client, ticket, user, interaction.channel.name, msgs, guild);
-          claimedTickets.delete(interaction.channel.id);
+          await sendTranscript(client, ticket, user, interaction.channel.name, msgs, guild, htmlFile);
+          frozenTickets.delete(interaction.channel.id);
           setTimeout(() => interaction.channel?.delete().catch(() => {}), 5000);
           return;
         }
 
-        if (customId === 'ticket_claim') {
+        // Freeze: the ticket owner can still read the channel but can't type.
+        // Staff keep talking. ticket_claim/unclaim are the old button ids, kept
+        // so tickets opened before this update still work.
+        if (['ticket_freeze', 'ticket_unfreeze', 'ticket_claim', 'ticket_unclaim'].includes(customId)) {
+          const freeze = customId === 'ticket_freeze' || customId === 'ticket_claim';
           const member = await guild.members.fetch(user.id).catch(() => null);
           if (!member || !hasAnyStaffRole(member)) return interaction.reply({ embeds: [ui.noPerm('Staff')], ephemeral: true });
-          if (claimedTickets.has(interaction.channel.id)) return interaction.reply({ embeds: [ui.error('already claimed', 'Someone has this one.')], ephemeral: true });
-          pendingClaim.set(interaction.channel.id, { clickerId: user.id, panelMsgId: interaction.message.id, ts: Date.now() });
-          return interaction.reply({
-            embeds: [vx.card({ module: 'tickets', icon: 'staff', title: 'claim ticket', sub: 'only founders can talk while it\'s claimed', body: '> Should the ticket owner still be able to **see** the channel?', banner: false })],
-            components: [new ActionRowBuilder().addComponents(
-              button('ticket_claim_yes', 'Yes, they can see it', ButtonStyle.Success),
-              button('ticket_claim_no', 'No, hide it', ButtonStyle.Danger),
-            )],
-            ephemeral: true,
-          });
-        }
-
-        if (customId === 'ticket_claim_yes' || customId === 'ticket_claim_no') {
-          const includeUser = customId === 'ticket_claim_yes';
-          const claim = pendingClaim.get(interaction.channel.id);
-          if (!claim || claim.clickerId !== user.id) return interaction.reply({ embeds: [ui.error('expired', 'Press Claim again.')], ephemeral: true });
-          pendingClaim.delete(interaction.channel.id);
 
           const ownerId = await ticketOwnerId(interaction.channel, client);
+          if (!ownerId) return interaction.reply({ embeds: [ui.error('no owner found', 'I can\'t tell who opened this ticket.')], ephemeral: true });
+          const isFrozen = frozenTickets.has(interaction.channel.id)
+            || interaction.channel.permissionOverwrites.cache.get(ownerId)?.deny.has(PermissionFlagsBits.SendMessages);
+          if (freeze && isFrozen) return interaction.reply({ embeds: [ui.info('already frozen', 'Press Unfreeze to let them talk again.')], ephemeral: true });
+          if (!freeze && !isFrozen) return interaction.reply({ embeds: [ui.info('not frozen', 'This ticket is already open.')], ephemeral: true });
+
+          try {
+            await interaction.channel.permissionOverwrites.edit(ownerId, freeze
+              ? { ViewChannel: true, ReadMessageHistory: true, SendMessages: false, AttachFiles: false, AddReactions: false }
+              : { ViewChannel: true, ReadMessageHistory: true, SendMessages: true, AttachFiles: true, AddReactions: null });
+          } catch (err) {
+            return interaction.reply({ embeds: [ui.error('couldn\'t change permissions', `${err.message}. Give VX Bot **Manage Channels** and **Manage Roles** in the ticket category.`)], ephemeral: true });
+          }
+          if (freeze) frozenTickets.add(interaction.channel.id); else frozenTickets.delete(interaction.channel.id);
+
           const ticket = await findTicket(interaction.channel.id);
-          const overwrites = [
-            { id: guild.id, deny: [PermissionFlagsBits.ViewChannel] },
-            { id: client.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ManageChannels] },
-            { id: user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] },
-          ];
-          if (isSnowflake(ROLES.FOUNDER)) overwrites.push({ id: ROLES.FOUNDER, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageMessages] });
-          if (ownerId) overwrites.push(includeUser ? { id: ownerId, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory], deny: [PermissionFlagsBits.SendMessages] } : { id: ownerId, deny: [PermissionFlagsBits.ViewChannel] });
-          await interaction.channel.permissionOverwrites.set(overwrites).catch(() => {});
-          claimedTickets.set(interaction.channel.id, { claimerId: user.id, userId: ownerId, includeUser });
-
-          const panel = await interaction.channel.messages.fetch(claim.panelMsgId).catch(() => null);
-          if (panel) await panel.edit({ components: [ticketRow(ticket?.type, true)] }).catch(() => {});
-
+          await interaction.update({ components: [ticketRow(ticket?.type, freeze)] }).catch(() => {});
           await interaction.channel.send({ embeds: [vx.card({
-            client, module: 'tickets', tone: 'amber', icon: 'staff',
-            title: 'ticket claimed', sub: 'frozen. only founders and the claimer can talk.',
+            client, module: 'tickets', tone: freeze ? 'base' : 'green', icon: freeze ? 'freeze' : 'unlock',
+            title: freeze ? 'ticket frozen' : 'ticket unfrozen',
+            sub: freeze ? 'the owner can read this but can\'t type. staff can still talk.' : 'the owner can talk again',
             body: vx.rows([
-              ['staff', 'claimed by', `<@${user.id}>`],
-              ['member', 'owner', includeUser ? 'can see, can\'t talk' : 'hidden'],
+              ['staff', freeze ? 'frozen by' : 'unfrozen by', `<@${user.id}>`],
+              ['member', 'owner', `<@${ownerId}>`],
             ]),
             banner: false,
-          })] }).catch(() => {});
-          return interaction.update({ embeds: [ui.success('claimed', 'This ticket is yours.')], components: [] });
-        }
-
-        if (customId === 'ticket_unclaim') {
-          const member = await guild.members.fetch(user.id).catch(() => null);
-          const state = claimedTickets.get(interaction.channel.id);
-          const allowed = member && (hasRole(member, ROLES.FOUNDER) || state?.claimerId === user.id);
-          if (!allowed) return interaction.reply({ embeds: [ui.noPerm('Founder or the claimer')], ephemeral: true });
-          claimedTickets.delete(interaction.channel.id);
-
-          const ownerId = state?.userId ?? await ticketOwnerId(interaction.channel, client);
-          const ticket = await findTicket(interaction.channel.id);
-          const overwrites = [
-            { id: guild.id, deny: [PermissionFlagsBits.ViewChannel] },
-            { id: client.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ManageChannels] },
-            ...staffRoleIds(guild).map((id) => ({ id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageMessages] })),
-          ];
-          if (ownerId) overwrites.push({ id: ownerId, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles] });
-          await interaction.channel.permissionOverwrites.set(overwrites).catch(() => {});
-
-          await interaction.update({ components: [ticketRow(ticket?.type, false)] }).catch(() => {});
-          await interaction.channel.send({ embeds: [vx.card({
-            client, module: 'tickets', tone: 'green', icon: 'yes',
-            title: 'ticket unclaimed', sub: 'open to all staff again',
-            body: vx.rows([['staff', 'by', `<@${user.id}>`]]),
-            banner: false,
-          })] }).catch(() => {});
+          })], allowedMentions: { parse: [] } }).catch(() => {});
           return;
         }
         return;

@@ -24,7 +24,7 @@ function buildWelcome(member, { rulesId, applyId }) {
   return vx.card({
     client: member.client,
     image: banners.url('welcome'),
-    module: 'welcome', tone: 'pink', icon: 'guard2',
+    module: 'welcome', tone: 'pink', icon: 'sparkle',
     title: `player ${player} has entered`,
     sub: `welcome to vx nation, ${member.user.username}`,
     thumb: member.user.displayAvatarURL({ size: 256 }),
@@ -42,8 +42,28 @@ function buildWelcome(member, { rulesId, applyId }) {
   });
 }
 
-// Sends the welcome card. Returns { ok, reason } so /test-welcome can say
-// exactly what's wrong instead of failing silently.
+// Bots (Ticket Tool, music bots...) get their own short card: no apply steps.
+function buildBotWelcome(member) {
+  return vx.card({
+    client: member.client,
+    image: banners.url('welcome'),
+    module: 'welcome', tone: 'base', icon: 'gamepad',
+    title: 'bot added',
+    sub: `${member.user.username} just joined vx nation`,
+    thumb: member.user.displayAvatarURL({ size: 256 }),
+    body: [
+      vx.rows([
+        ['id', 'bot', `<@${member.id}>`],
+        ['users', 'members now', vx.code(member.guild.memberCount)],
+      ]),
+      '',
+      `-# ${vx.e('calendar')} created ${vx.ts(member.user.createdTimestamp)}`,
+    ],
+  });
+}
+
+// Sends the welcome card. Returns { ok, reason } so the log says exactly
+// what's wrong instead of failing silently.
 async function sendWelcome(member) {
   const channelId = await settings.get(member.guild.id, 'welcome-channel');
   if (!channelId) return { ok: false, reason: 'No welcome channel set. Run `/config welcome-channel #channel` or set WELCOME_CHANNEL_ID.' };
@@ -65,10 +85,10 @@ async function sendWelcome(member) {
 
   try {
     await channel.send({
-      content: `<@${member.id}>`,
-      embeds: [buildWelcome(member, { rulesId, applyId })],
+      content: member.user.bot ? undefined : `<@${member.id}>`,
+      embeds: [member.user.bot ? buildBotWelcome(member) : buildWelcome(member, { rulesId, applyId })],
       files: [banners.file('welcome')],
-      allowedMentions: { users: [member.id] },
+      allowedMentions: { users: member.user.bot ? [] : [member.id] },
     });
     return { ok: true, channel };
   } catch (err) {
@@ -79,12 +99,11 @@ async function sendWelcome(member) {
 module.exports = {
   name: 'guildMemberAdd',
   buildWelcome,
+  buildBotWelcome,
   sendWelcome,
   async execute(member) {
-    if (member.user.bot) return;
-
     // Give the clan role back to people who were already accepted before
-    if (config.memberRoleId && mongoose.connection.readyState === 1) {
+    if (!member.user.bot && config.memberRoleId && mongoose.connection.readyState === 1) {
       const user = await User.findOne({ discordId: member.id, verified: true }).catch(() => null);
       if (user) await member.roles.add(config.memberRoleId).catch(() => {});
     }

@@ -38,12 +38,9 @@ const TOPICS = [
     ['say', 'post a message as the bot'],
     ['dm', 'dm a member as the bot'],
   ]],
-  ['setup', 'Setup', 'settings', 'panels, channels and emojis', 'admin', [
+  ['setup', 'Setup', 'settings', 'rules, channels and emojis', 'admin', [
     ['config', 'see or change the bot\'s channels'],
-    ['ticket', 'post the application panel'],
-    ['support', 'post the support panel'],
     ['rules', 'post the clan rules'],
-    ['test-welcome', 'send a test welcome message'],
     ['setup-emojis', 'upload the vx emoji set'],
   ]],
 ];
@@ -76,7 +73,7 @@ function homeEmbed(member) {
   const topics = visible(member);
   const rank = perms.NAME[perms.levelOf(member)].toLowerCase();
   return vx.card({
-    module: 'help', icon: 'logo',
+    module: 'help', icon: 'a_logo',
     title: 'vx bot v2',
     sub: 'pick a topic from the menu below',
     body: [

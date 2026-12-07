@@ -31,12 +31,15 @@ function sc(text) {
 // ── emojis ──
 let _client = null;
 function bind(client) { _client = client; }
+// A slot can have a third name: its animated version. It's used when that
+// emoji is on the server, otherwise the static one, otherwise the fallback.
 function e(slot) {
   const def = SLOTS[slot];
   if (!def) return '';
-  const [name, fallback] = def;
+  const [name, fallback, animated] = def;
   if (/^<a?:\w+:\d+>$/.test(name)) return name;
-  const found = _client?.emojis?.cache?.find((x) => x.name === name);
+  const find = (n) => n && _client?.emojis?.cache?.find((x) => x.name === n);
+  const found = find(animated) || find(name);
   return found ? found.toString() : fallback;
 }
 // For buttons: returns an emoji object or undefined (button keeps its label only)

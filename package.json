@@ -1,13 +1,14 @@
 {
   "name": "vx-bot-v2",
   "version": "1.0.0",
-  "description": "VX Bot v2 \u2014 VX Nation Ink Game Clan Discord Bot",
+  "description": "VX Bot v2 — VX Nation Ink Game Clan Discord Bot",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js"
   },
   "dependencies": {
+    "discord-html-transcripts": "^3.3.0",
     "discord.js": "^14.26.4",
     "dotenv": "^16.4.0",
     "express": "^4.21.0",
@@ -16,5 +17,9 @@
     "node-cache": "^5.1.2",
     "winston": "^3.17.0",
     "zod": "^3.24.0"
+  },
+  "overrides": {
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
   }
 }

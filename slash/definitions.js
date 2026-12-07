@@ -17,8 +17,6 @@ const reason = (b) =>
 const DEFS = [
   { private: true, data: new SlashCommandBuilder().setName('help').setDescription('Browse VX Bot commands by topic') },
   { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post the VX Nation rules (admin)') },
-  { silent: true, data: new SlashCommandBuilder().setName('ticket').setDescription('Post the clan application panel (admin)') },
-  { silent: true, data: new SlashCommandBuilder().setName('support').setDescription('Post the support ticket panel (admin)') },
   { data: new SlashCommandBuilder().setName('info').setDescription('VX Nation server info') },
   { data: new SlashCommandBuilder().setName('botinfo').setDescription('Bot status and uptime') },
   { data: new SlashCommandBuilder().setName('serverinfo').setDescription('Server overview and stats') },
@@ -56,7 +54,6 @@ const DEFS = [
         .addChoices(...Object.entries(KEYS).map(([value, k]) => ({ name: k.label, value }))))
       .addChannelOption((o) => o.setName('channel').setDescription('The channel or category').setRequired(false)
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildCategory)) },
-  { private: true, data: user(new SlashCommandBuilder().setName('test-welcome').setDescription('Send a test welcome message (admin)'), 'Who to welcome (default: you)', false) },
   { silent: true, data: new SlashCommandBuilder().setName('dm').setDescription('DM a member as VX Bot (staff)')
       .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
       .addStringOption((o) => o.setName('message').setDescription('Message').setRequired(true)) },

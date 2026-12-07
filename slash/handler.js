@@ -15,7 +15,7 @@ const ARG_ORDER = {
   timeout: ['user', 'minutes', 'reason'], warn: ['user', 'reason'], warnings: ['user'],
   userinfo: ['user'], avatar: ['user'], purge: ['amount'], slowmode: ['seconds'],
   role: ['action', 'user', 'role'], say: ['message'], dm: ['user', 'message'],
-  config: ['setting', 'channel'], 'test-welcome': ['user'], 'setup-emojis': ['refresh'],
+  config: ['setting', 'channel'], 'setup-emojis': ['refresh'],
 };
 
 function buildMessage(interaction, def) {

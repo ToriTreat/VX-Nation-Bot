@@ -33,10 +33,7 @@ const COMMANDS = {
 
   ban:           { level: 'admin', hide: P.BanMembers },
   rules:         { level: 'admin', hide: P.ManageGuild },
-  ticket:        { level: 'admin', hide: P.ManageGuild },
-  support:       { level: 'admin', hide: P.ManageGuild },
   config:        { level: 'admin', hide: P.ManageGuild },
-  'test-welcome':{ level: 'admin', hide: P.ManageGuild },
   'setup-emojis':{ level: 'admin', hide: P.ManageGuild },
 };
 

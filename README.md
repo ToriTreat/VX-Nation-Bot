@@ -6,7 +6,7 @@ Discord bot for **VX Nation**, an official competitive clan for Roblox Ink Game.
 - **Clan Application & Tryout System:** Gate access to the server with an in-depth ticket system. Prospective members submit an interactive modal application checking **Level 35+** and **50+ Wins**, with mandatory screenshot or video proof verification.
 - **Staff Control Buttons:** One-click `ACCEPT CLAN MEMBER` and `REJECT APPLICATION` directly inside applicant ticket channels, with automatic clan role assignment.
 - **Configurable Welcome System:** Automatic styled Ink Game embed sent when new members join, displaying account creation age, clan requirements, and application instructions.
-- **Branded Embeds & Banners:** Custom-tailored dark neon Ink Game banners with the official VX slashed-cut logo (`vx_welcome.jpg`, `vx_rules.jpg`, `vx_application.jpg`, `vx_moderation.jpg`).
+- **Branded Embeds & Banners:** Clean banners with the official VX slashed-cut logo (welcome, rules, applications, moderation, info, staff and six everyday banners).
 - **Complete Clan Moderation Suite:** Full set of staff moderation tools (`!ban`, `!kick`, `!timeout`, `!warn`, `!warnings`, `!purge`, `!lock`, `!unlock`, `!slowmode`).
 
 ## ⚙️ Setup
@@ -17,29 +17,29 @@ Discord bot for **VX Nation**, an official competitive clan for Roblox Ink Game.
 In the Discord Developer Portal, turn on the **Server Members** and **Message Content** intents.
 
 ## 🖼️ Banners
-Banners live in `assets/banners/` and are attached automatically, no hosting needed.
+Banners live in `assets/banners/` and are attached automatically, no hosting needed. Every banner is just the VX logo and the clan name on its own background.
 - Punishment commands (ban, unban, kick, timeout, warn, warnings) use `vx_moderation.jpg`
 - Info commands (avatar, botinfo, serverinfo, userinfo, info) use `vx_info.jpg`
-- Staff tools (lock, unlock, purge, slowmode, role, say, embed, dm, support) use `vx_staff.jpg`
-- Everything else, like help, uses `vx_command.jpg`
+- Staff tools (lock, unlock, purge, slowmode, role, say, dm) use `vx_staff.jpg`
 - Welcome, rules and application messages use their own banners
+- Everything else, like help, gets a random one of the six everyday banners (`vx_everyday_1.jpg` to `vx_everyday_6.jpg`)
 
 To swap which banner a command uses, edit `COMMAND_BANNERS` in `utils/banners.js`.
 
-## 🎮 Panels
-- `/ticket` in `#clan-applications` posts the application panel (opens `apply-name` channels in the Applications category)
-- `/support` in `#support` posts the support panel with a reason dropdown (opens `support-name` channels in the Support category)
-- `/rules` in `#clan-rules` posts the rules (edit them in `commands/rules.js`)
+## 🎫 Tickets
+The application and support panels you already posted keep working; there are no commands to post new ones.
+- **Freeze**: staff only. The ticket owner can still read the channel but can't type. Press **Unfreeze** to undo it.
+- **Close**: saves a transcript to the log channel as an `.html` file. Download it and open it in a browser to see the whole ticket like it's Discord, embeds and images included.
 
 ## ⚙️ Channels without touching the host
 `/config` shows every channel the bot uses. `/config welcome-channel #welcome` (and the same for the others) changes one and saves it in the database.
-`/test-welcome` sends a test welcome and tells you exactly what's wrong if it can't.
+The welcome channel also announces bots when they join, with a shorter card.
 
 ## 🔐 Permissions
 Every command is checked before it runs (`utils/perms.js`):
 - **Members**: help, info, serverinfo, botinfo, userinfo, avatar, their own warnings
 - **Staff** (staff role IDs): warn, timeout, kick, unban, purge, lock, unlock, slowmode, role, say, dm
-- **Admin** (admin role IDs, Administrator permission or the server owner): ban, rules, ticket, support, config, test-welcome, setup-emojis
+- **Admin** (admin role IDs, Administrator permission or the server owner): ban, rules, config, setup-emojis
 
 Staff can't act on anyone whose top role is the same as or above theirs, and can't hand out roles above their own.
 Staff and admin slash commands are also hidden from the / menu for people without the matching Discord permission. Adjust in Server Settings > Integrations > VX Bot.
@@ -49,6 +49,7 @@ Staff and admin slash commands are also hidden from the / menu for people withou
 
 All embeds are built in `utils/vx.js` (colours, divider, footer) so the whole bot shares one look.
 
-Run `/setup-emojis` once (admin; `refresh: true` swaps old bot emojis for the newest versions) and the bot uploads its VX emoji set from `assets/emojis` to your server.
+Run `/setup-emojis` once (admin; `refresh: true` swaps old bot emojis for the newest versions) and the bot uploads its VX emoji set from `assets/emojis` to your server: static `.png` icons and animated `.gif` ones (`vx_a_...`). Discord counts static and animated emojis separately, 50 of each without boosts.
+Some animated ones show up in embeds (check marks, alerts, the ticket bell, freeze, loading). The rest are just for the server: heart, fire, crown, trophy, skull, star, party, eyes, zap, wave, gg and a glitching VX logo.
 To use your own emoji for any slot, upload it with the same name (e.g. `vx_yes`, `vx_circle`) and the bot uses yours instead.
 The full list of slots is in `config/emojis.js`.

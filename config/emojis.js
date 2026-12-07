@@ -8,6 +8,7 @@
 // uses yours instead. You can also paste a full emoji here, e.g.
 //   yes: '<a:mytick:123456789012345678>'
 // Until an emoji exists, the plain fallback on the right is shown.
+// A third name is the animated version (vx_a_...). It's used when it exists.
 
 module.exports = {
   // brand + ink game (used for the divider and application stuff only)
@@ -21,10 +22,10 @@ module.exports = {
   gamepad:   ['vx_gamepad',        '🎮'],
 
   // status
-  yes:       ['vx_yes',            '✅'],
-  no:        ['vx_no',             '❌'],
-  warn:      ['vx_warn',           '⚠️'],
-  online:    ['vx_online',         '🟢'],
+  yes:       ['vx_yes',            '✅', 'vx_a_yes'],
+  no:        ['vx_no',             '❌', 'vx_a_no'],
+  warn:      ['vx_warn',           '⚠️', 'vx_a_warn'],
+  online:    ['vx_online',         '🟢', 'vx_a_online'],
   offline:   ['vx_offline',        '🔴'],
   arrow:     ['vx_arrow',          '›'],
 
@@ -49,7 +50,7 @@ module.exports = {
   stats:     ['vx_stats',          '📊'],
   trophy:    ['vx_trophy',         '🏆'],
   level:     ['vx_level',          '⚡'],
-  bell:      ['vx_bell',           '🔔'],
+  bell:      ['vx_bell',           '🔔', 'vx_a_bell'],
   mail:      ['vx_mail',           '✉️'],
   megaphone: ['vx_megaphone',      '📣'],
   headset:   ['vx_headset',        '🎧'],
@@ -57,6 +58,16 @@ module.exports = {
   lock:      ['vx_lock',           '🔒'],
   unlock:    ['vx_unlock',         '🔓'],
   trash:     ['vx_trash',          '🗑️'],
+
+  freeze:    ['vx_freeze',         '❄️', 'vx_a_freeze'],
+
+  // animated only (static fallback when not uploaded)
+  a_logo:    ['vx_logo',           'VX', 'vx_a_logo'],
+  a_lock:    ['vx_lock',           '🔒', 'vx_a_lock'],
+  a_arrow:   ['vx_arrow',          '›', 'vx_a_arrow'],
+  sparkle:   ['vx_a_sparkle',      '✦'],
+  loading:   ['vx_a_loading',      '⏳'],
+  typing:    ['vx_a_typing',       '…'],
 
   // moderation
   gavel:     ['vx_gavel',          '⚖️'],

@@ -9,7 +9,7 @@ async function execute(message) {
   try {
     await message.channel.permissionOverwrites.edit(message.guild.roles.everyone, { SendMessages: false });
     await message.reply({ embeds: [vx.card({
-      module: 'staff', tone: 'pink', icon: 'lock',
+      module: 'staff', tone: 'pink', icon: 'a_lock',
       title: 'channel locked', sub: `locked by ${message.author.username}`,
       body: '> Only staff can talk here until it gets unlocked.',
     })] });

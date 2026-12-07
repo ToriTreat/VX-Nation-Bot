@@ -8,10 +8,10 @@ const vx = require('../utils/vx');
 
 // Active clean command set for VX Bot v2
 const COMMANDS = new Set([
-  'help', 'rules', 'ticket', 'info', 'botinfo', 'serverinfo', 'userinfo', 'avatar',
+  'help', 'rules', 'info', 'botinfo', 'serverinfo', 'userinfo', 'avatar',
   'ban', 'unban', 'kick', 'timeout', 'warn', 'warnings',
-  'purge', 'lock', 'unlock', 'slowmode', 'say', 'role', 'dm', 'support', 'setup-emojis',
-  'config', 'test-welcome'
+  'purge', 'lock', 'unlock', 'slowmode', 'say', 'role', 'dm', 'setup-emojis',
+  'config'
 ]);
 
 module.exports = {
