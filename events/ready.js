@@ -5,11 +5,11 @@ module.exports = {
   name: 'ready',
   once: true,
   async execute(client) {
-    logger.info(`VX Bot v2 is online as ${client.user.tag}`);
+    logger.info(`VN Bot v2 is online as ${client.user.tag}`);
     vx.bind(client);
 
     client.user.setPresence({
-      activities: [{ name: 'VX Nation ・ Ink Game', type: 0 }],
+      activities: [{ name: 'Vextor Nation ・ Ink Game', type: 0 }],
       status: 'dnd',
     });
 

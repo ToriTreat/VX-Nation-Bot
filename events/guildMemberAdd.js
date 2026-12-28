@@ -26,7 +26,7 @@ function buildWelcome(member, { rulesId, applyId }) {
     image: banners.url('welcome'),
     module: 'welcome', tone: 'pink', icon: 'sparkle',
     title: `player ${player} has entered`,
-    sub: `welcome to vx nation, ${member.user.username}`,
+    sub: `welcome to vextor nation, ${member.user.username}`,
     thumb: member.user.displayAvatarURL({ size: 256 }),
     body: [
       vx.divider(),
@@ -49,7 +49,7 @@ function buildBotWelcome(member) {
     image: banners.url('welcome'),
     module: 'welcome', tone: 'base', icon: 'gamepad',
     title: 'bot added',
-    sub: `${member.user.username} just joined vx nation`,
+    sub: `${member.user.username} just joined vextor nation`,
     thumb: member.user.displayAvatarURL({ size: 256 }),
     body: [
       vx.rows([
@@ -76,7 +76,7 @@ async function sendWelcome(member) {
   const me = member.guild.members.me || await member.guild.members.fetchMe().catch(() => null);
   const perms = me && channel.permissionsFor(me);
   const missing = NEEDED.filter(([bit]) => !perms?.has(bit)).map(([, name]) => name);
-  if (missing.length) return { ok: false, reason: `I'm missing **${missing.join(', ')}** in ${channel}. Give the VX Bot role those permissions there.` };
+  if (missing.length) return { ok: false, reason: `I'm missing **${missing.join(', ')}** in ${channel}. Give the VN Bot role those permissions there.` };
 
   const [rulesId, applyId] = await Promise.all([
     settings.get(member.guild.id, 'rules-channel'),

@@ -1,9 +1,9 @@
 'use strict';
 
-// VX Nation emoji slots.
+// Vextor Nation emoji slots.
 //
 // Every slot looks for a server emoji with the name on the left (e.g. vx_yes).
-// Run /setup-emojis once and the bot uploads its own VX set from assets/emojis.
+// Run /setup-emojis once and the bot uploads its own VN set from assets/emojis.
 // Want your own? Upload an emoji to the server with the same name and the bot
 // uses yours instead. You can also paste a full emoji here, e.g.
 //   yes: '<a:mytick:123456789012345678>'
@@ -12,7 +12,7 @@
 
 module.exports = {
   // brand + ink game (used for the divider and application stuff only)
-  logo:      ['vx_logo',           'VX'],
+  logo:      ['vx_logo',           'VN'],
   circle:    ['vx_circle',         '○'],
   triangle:  ['vx_triangle',       '△'],
   square:    ['vx_square',         '□'],
@@ -62,7 +62,7 @@ module.exports = {
   freeze:    ['vx_freeze',         '❄️', 'vx_a_freeze'],
 
   // animated only (static fallback when not uploaded)
-  a_logo:    ['vx_logo',           'VX', 'vx_a_logo'],
+  a_logo:    ['vx_logo',           'VN', 'vx_a_logo'],
   a_lock:    ['vx_lock',           '🔒', 'vx_a_lock'],
   a_arrow:   ['vx_arrow',          '›', 'vx_a_arrow'],
   sparkle:   ['vx_a_sparkle',      '✦'],

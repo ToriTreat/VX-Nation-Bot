@@ -12,7 +12,7 @@ const TOPICS = [
   ['join', 'Joining & support', 'ticket', 'how to apply or get help', 'member', null],
   ['general', 'General', 'info', 'server, bot and member info', 'member', [
     ['help', 'this menu'],
-    ['info', 'vx nation at a glance'],
+    ['info', 'vextor nation at a glance'],
     ['serverinfo', 'server stats'],
     ['botinfo', 'bot status and ping'],
     ['userinfo', 'look up a member'],
@@ -41,7 +41,7 @@ const TOPICS = [
   ['setup', 'Setup', 'settings', 'rules, channels and emojis', 'admin', [
     ['config', 'see or change the bot\'s channels'],
     ['rules', 'post the clan rules'],
-    ['setup-emojis', 'upload the vx emoji set'],
+    ['setup-emojis', 'upload the vn emoji set'],
   ]],
 ];
 
@@ -74,7 +74,7 @@ function homeEmbed(member) {
   const rank = perms.NAME[perms.levelOf(member)].toLowerCase();
   return vx.card({
     module: 'help', icon: 'a_logo',
-    title: 'vx bot v2',
+    title: 'vn bot v2',
     sub: 'pick a topic from the menu below',
     body: [
       vx.divider(),

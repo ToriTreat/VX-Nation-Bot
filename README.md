@@ -1,12 +1,12 @@
-# VX Bot v2 — VX Nation (Roblox Ink Game Clan)
+# VN Bot v2 — Vextor Nation (Roblox Ink Game Clan)
 
-Discord bot for **VX Nation**, an official competitive clan for Roblox Ink Game.
+Discord bot for **Vextor Nation**, an official competitive clan for Roblox Ink Game.
 
 ## 🚀 Key Features
 - **Clan Application & Tryout System:** Gate access to the server with an in-depth ticket system. Prospective members submit an interactive modal application checking **Level 35+** and **50+ Wins**, with mandatory screenshot or video proof verification.
 - **Staff Control Buttons:** One-click `ACCEPT CLAN MEMBER` and `REJECT APPLICATION` directly inside applicant ticket channels, with automatic clan role assignment.
 - **Configurable Welcome System:** Automatic styled Ink Game embed sent when new members join, displaying account creation age, clan requirements, and application instructions.
-- **Branded Embeds & Banners:** Clean banners with the official VX slashed-cut logo (welcome, rules, applications, moderation, info, staff and general commands).
+- **Branded Embeds & Banners:** Clean banners with the official VN slashed-cut logo (welcome, rules, grinding rules, applications, moderation, info, staff and general commands).
 - **Complete Clan Moderation Suite:** Full set of staff moderation tools (`!ban`, `!kick`, `!timeout`, `!warn`, `!warnings`, `!purge`, `!lock`, `!unlock`, `!slowmode`).
 
 ## ⚙️ Setup
@@ -17,7 +17,7 @@ Discord bot for **VX Nation**, an official competitive clan for Roblox Ink Game.
 In the Discord Developer Portal, turn on the **Server Members** and **Message Content** intents.
 
 ## 🖼️ Banners
-Banners live in `assets/banners/` and are attached automatically, no hosting needed. Every banner is just the VX logo and the clan name on its own background.
+Banners live in `assets/banners/` and are attached automatically, no hosting needed. Every banner uses the same wavy checker background with the VN logo, the Vextor Nation name and a topic tag.
 - Punishment commands (ban, unban, kick, timeout, warn, warnings) use `vx_moderation.jpg`
 - Info commands (avatar, botinfo, serverinfo, userinfo, info) use `vx_info.jpg`
 - Staff tools (lock, unlock, purge, slowmode, role, say, dm) use `vx_staff.jpg`
@@ -42,14 +42,14 @@ Every command is checked before it runs (`utils/perms.js`):
 - **Admin** (admin role IDs, Administrator permission or the server owner): ban, rules, config, setup-emojis
 
 Staff can't act on anyone whose top role is the same as or above theirs, and can't hand out roles above their own.
-Staff and admin slash commands are also hidden from the / menu for people without the matching Discord permission. Adjust in Server Settings > Integrations > VX Bot.
+Staff and admin slash commands are also hidden from the / menu for people without the matching Discord permission. Adjust in Server Settings > Integrations > VN Bot.
 
 
 ## Emojis and embed style
 
 All embeds are built in `utils/vx.js` (colours, divider, footer) so the whole bot shares one look.
 
-Run `/setup-emojis` once (admin; `refresh: true` swaps old bot emojis for the newest versions) and the bot uploads its VX emoji set from `assets/emojis` to your server: static `.png` icons and animated `.gif` ones (`vx_a_...`). Discord counts static and animated emojis separately, 50 of each without boosts.
-Some animated ones show up in embeds (check marks, alerts, the ticket bell, freeze, loading). The rest are just for the server: heart, fire, crown, trophy, skull, star, party, eyes, zap, wave, gg and a glitching VX logo.
+Run `/setup-emojis` once (admin; `refresh: true` swaps old bot emojis for the newest versions) and the bot uploads its VN emoji set from `assets/emojis` to your server: static `.png` icons and animated `.gif` ones (`vx_a_...`). Discord counts static and animated emojis separately, 50 of each without boosts.
+Some animated ones show up in embeds (check marks, alerts, the ticket bell, freeze, loading). The rest are just for the server: heart, fire, crown, trophy, skull, star, party, eyes, zap, wave, gg and a glitching VN logo.
 To use your own emoji for any slot, upload it with the same name (e.g. `vx_yes`, `vx_circle`) and the bot uses yours instead.
 The full list of slots is in `config/emojis.js`.

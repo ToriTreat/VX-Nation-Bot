@@ -21,7 +21,7 @@ function buildBanResultEmbed(target, moderator, reason, action = 'ban') {
     tone: banned ? 'pink' : 'green',
     icon: banned ? 'ban' : 'yes',
     title: banned ? 'member banned' : 'ban lifted',
-    sub: banned ? 'removed from vx nation' : 'they can rejoin vx nation',
+    sub: banned ? 'removed from vextor nation' : 'they can rejoin vextor nation',
     thumb: target.displayAvatarURL?.({ size: 256 }),
     body: vx.rows([
       ['member', 'user', `<@${target.id}> ${vx.code(target.id)}`],
@@ -58,7 +58,7 @@ async function execute(message, args) {
   const chk = canModerate(message.member, tm || null);
   if (target.id === message.author.id) return message.reply({ embeds: [ui.error("can't ban them", "You can't ban yourself.")] });
   if (!chk.ok) return message.reply({ embeds: [ui.error("can't ban them", chk.why)] });
-  if (tm && !tm.bannable) return message.reply({ embeds: [ui.error("can't ban them", 'Their role is above mine. Drag VX Bot higher in Server Settings > Roles.')] });
+  if (tm && !tm.bannable) return message.reply({ embeds: [ui.error("can't ban them", 'Their role is above mine. Drag VN Bot higher in Server Settings > Roles.')] });
 
   const reasonArgs = message.mentions.users.first() ? args.slice(1) : args.slice(1);
   const reason = reasonArgs.join(' ') || null;

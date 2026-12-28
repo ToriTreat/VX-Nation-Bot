@@ -1,6 +1,6 @@
 'use strict';
 
-// Old helper names kept so nothing breaks; everything now uses the VX style in utils/vx.js.
+// Old helper names kept so nothing breaks; everything now uses the VN style in utils/vx.js.
 const vx = require('./vx');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 

@@ -1,6 +1,6 @@
 'use strict';
 
-// VX Nation banners, shipped with the bot in assets/banners and attached to
+// Vextor Nation banners, shipped with the bot in assets/banners and attached to
 // messages directly — no image hosting needed.
 const path = require('path');
 const { AttachmentBuilder, EmbedBuilder } = require('discord.js');
@@ -12,6 +12,7 @@ const BANNERS = {
   moderation:  'vx_moderation.jpg',
   welcome:     'vx_welcome.jpg',
   rules:       'vx_rules.jpg',
+  grinding:    'vx_grinding.jpg',
   application: 'vx_application.jpg',
   info:        'vx_info.jpg',
   staff:       'vx_staff.jpg',

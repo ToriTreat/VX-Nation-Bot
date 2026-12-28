@@ -1,6 +1,6 @@
 'use strict';
 
-// Uploads the VX emoji set (assets/emojis) to this server.
+// Uploads the VN emoji set (assets/emojis) to this server.
 // Skips any name that already exists, so your own uploads always win.
 const fs = require('fs');
 const path = require('path');
@@ -23,7 +23,7 @@ async function execute(message, args = []) {
       const author = await em.fetchAuthor().catch(() => null);
       if (author?.id !== message.client.user.id) continue;
       if (!fs.existsSync(path.join(DIR, `${em.name}.png`)) && !fs.existsSync(path.join(DIR, `${em.name}.gif`))) continue;
-      await em.delete('VX emoji refresh').then(() => refreshed++).catch(() => {});
+      await em.delete('VN emoji refresh').then(() => refreshed++).catch(() => {});
     }
     await guild.emojis.fetch().catch(() => {});
   }

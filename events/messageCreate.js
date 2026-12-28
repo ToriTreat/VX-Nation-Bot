@@ -6,7 +6,7 @@ const banners = require('../utils/banners');
 const perms = require('../utils/perms');
 const vx = require('../utils/vx');
 
-// Active clean command set for VX Bot v2
+// Active clean command set for VN Bot v2
 const COMMANDS = new Set([
   'help', 'rules', 'info', 'botinfo', 'serverinfo', 'userinfo', 'avatar',
   'ban', 'unban', 'kick', 'timeout', 'warn', 'warnings',

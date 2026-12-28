@@ -1,6 +1,6 @@
 'use strict';
 
-// Slash command definitions for VX Bot v2.
+// Slash command definitions for VN Bot v2.
 // Each one runs the same code as its ! prefix version.
 const { SlashCommandBuilder, ChannelType } = require('discord.js');
 const { COMMANDS } = require('../utils/perms');
@@ -15,15 +15,15 @@ const reason = (b) =>
 // reply is a private "done" note instead of a public message.
 // private: the reply itself is only visible to the person who ran it.
 const DEFS = [
-  { private: true, data: new SlashCommandBuilder().setName('help').setDescription('Browse VX Bot commands by topic') },
-  { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post the VX Nation rules (admin)') },
-  { data: new SlashCommandBuilder().setName('info').setDescription('VX Nation server info') },
+  { private: true, data: new SlashCommandBuilder().setName('help').setDescription('Browse VN Bot commands by topic') },
+  { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post the Vextor Nation rules (admin)') },
+  { data: new SlashCommandBuilder().setName('info').setDescription('Vextor Nation server info') },
   { data: new SlashCommandBuilder().setName('botinfo').setDescription('Bot status and uptime') },
   { data: new SlashCommandBuilder().setName('serverinfo').setDescription('Server overview and stats') },
   { data: user(new SlashCommandBuilder().setName('userinfo').setDescription("Look up a member's profile"), 'Member to look up (default: you)', false) },
   { data: user(new SlashCommandBuilder().setName('avatar').setDescription("Show a member's avatar"), 'Member (default: you)', false) },
 
-  { data: reason(user(new SlashCommandBuilder().setName('ban').setDescription('Ban a user from VX Nation'), 'User to ban')) },
+  { data: reason(user(new SlashCommandBuilder().setName('ban').setDescription('Ban a user from Vextor Nation'), 'User to ban')) },
   { data: reason(new SlashCommandBuilder().setName('unban').setDescription('Unban a user')
       .addStringOption((o) => o.setName('user_id').setDescription('ID of the banned user').setRequired(true))) },
   { data: reason(user(new SlashCommandBuilder().setName('kick').setDescription('Kick a member'), 'Member to kick')) },
@@ -45,22 +45,22 @@ const DEFS = [
         .addChoices({ name: 'add', value: 'add' }, { name: 'remove', value: 'remove' }))
       .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
       .addRoleOption((o) => o.setName('role').setDescription('Role').setRequired(true)) },
-  { silent: true, data: new SlashCommandBuilder().setName('say').setDescription('Send a message as VX Bot (staff)')
+  { silent: true, data: new SlashCommandBuilder().setName('say').setDescription('Send a message as VN Bot (staff)')
       .addStringOption((o) => o.setName('message').setDescription('What to say').setRequired(true)) },
-  { private: true, data: new SlashCommandBuilder().setName('setup-emojis').setDescription('Upload the VX emoji set to this server (admin)')
+  { private: true, data: new SlashCommandBuilder().setName('setup-emojis').setDescription('Upload the VN emoji set to this server (admin)')
       .addBooleanOption((o) => o.setName('refresh').setDescription('Re-upload emojis the bot added before, to get the newest versions').setRequired(false)) },
   { private: true, data: new SlashCommandBuilder().setName('config').setDescription('See or change which channels the bot uses (admin)')
       .addStringOption((o) => o.setName('setting').setDescription('What to change (leave empty to see everything)').setRequired(false)
         .addChoices(...Object.entries(KEYS).map(([value, k]) => ({ name: k.label, value }))))
       .addChannelOption((o) => o.setName('channel').setDescription('The channel or category').setRequired(false)
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildCategory)) },
-  { silent: true, data: new SlashCommandBuilder().setName('dm').setDescription('DM a member as VX Bot (staff)')
+  { silent: true, data: new SlashCommandBuilder().setName('dm').setDescription('DM a member as VN Bot (staff)')
       .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
       .addStringOption((o) => o.setName('message').setDescription('Message').setRequired(true)) },
 ];
 
 // Hide staff/admin commands from the / menu for people without the matching
-// Discord permission. Server Settings > Integrations > VX Bot can override this.
+// Discord permission. Server Settings > Integrations > VN Bot can override this.
 for (const d of DEFS) {
   const hide = COMMANDS[d.data.name]?.hide;
   if (hide) d.data.setDefaultMemberPermissions(hide);

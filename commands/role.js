@@ -22,7 +22,7 @@ async function execute(message, args) {
   }
   const me = await message.guild.members.fetchMe();
   if (role.position >= me.roles.highest.position) {
-    return message.reply({ embeds: [ui.error("can't manage that role", 'It sits above my role. Drag VX Bot higher in Server Settings > Roles.')] });
+    return message.reply({ embeds: [ui.error("can't manage that role", 'It sits above my role. Drag VN Bot higher in Server Settings > Roles.')] });
   }
 
   try {

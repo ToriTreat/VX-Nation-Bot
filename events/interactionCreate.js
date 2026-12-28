@@ -109,7 +109,7 @@ async function openTicketChannel(interaction, name, type, data = {}) {
     topic: `${TYPE[type].topic} ${user.tag} (${user.id})`,
     permissionOverwrites: overwrites,
   });
-  const ticketId = 'VX-' + Date.now().toString(36).toUpperCase().slice(-6);
+  const ticketId = 'VN-' + Date.now().toString(36).toUpperCase().slice(-6);
   if (dbOK()) {
     await Ticket.create({ ticketId, channelId: channel.id, guildId: guild.id, userId: user.id, username: user.username, type, data }).catch(() => {});
   }
@@ -162,7 +162,7 @@ async function openSupportTicket(interaction, reasonValue) {
 // expire. If that makes the file too big for Discord, it's rebuilt without them.
 async function buildHtmlTranscript(channel, ticket) {
   const filename = `transcript-${(ticket?.ticketId || channel.name).replace(/[^a-z0-9-]/gi, '-')}.html`;
-  const opts = { limit: -1, filename, poweredBy: false, hydrate: true, footerText: 'VX Nation  ・  {number} message{s}' };
+  const opts = { limit: -1, filename, poweredBy: false, hydrate: true, footerText: 'Vextor Nation  ・  {number} message{s}' };
   try {
     let file = await createTranscript(channel, { ...opts, saveImages: true });
     if (file.attachment?.length > 9.5 * 1024 * 1024) file = await createTranscript(channel, { ...opts, saveImages: false });
@@ -220,7 +220,7 @@ function applicationModal() {
   const input = (id, label, placeholder, style = TextInputStyle.Short, required = true, max = 30) =>
     new ActionRowBuilder().addComponents(new TextInputBuilder()
       .setCustomId(id).setLabel(label).setPlaceholder(placeholder).setStyle(style).setRequired(required).setMaxLength(max));
-  return new ModalBuilder().setCustomId('vx_application_modal').setTitle('VX Nation application').addComponents(
+  return new ModalBuilder().setCustomId('vx_application_modal').setTitle('Vextor Nation application').addComponents(
     input('roblox_username', 'Roblox username', 'exact username, not display name'),
     input('ink_level', `Ink Game level (need ${config.minLevel}+)`, 'e.g. 42', TextInputStyle.Short, true, 6),
     input('ink_wins', `Total wins (need ${config.minWins}+)`, 'e.g. 75', TextInputStyle.Short, true, 7),
@@ -261,7 +261,7 @@ module.exports = {
   name: 'interactionCreate',
   async execute(interaction) {
     if (interaction.isChatInputCommand()) {
-      if (!interaction.guild) return interaction.reply({ content: 'VX Bot commands only work inside the server.', ephemeral: true }).catch(() => {});
+      if (!interaction.guild) return interaction.reply({ content: 'VN Bot commands only work inside the server.', ephemeral: true }).catch(() => {});
       return require('../slash/handler').handle(interaction);
     }
 
@@ -330,7 +330,7 @@ module.exports = {
           })] });
           applicant?.send({ embeds: [vx.card({
             client, module: 'applications', tone: 'green', icon: 'yes',
-            title: "you're in", sub: 'your vx nation application was accepted',
+            title: "you're in", sub: 'your vextor nation application was accepted',
             body: '> The rest of the server is open to you now. Rep the tag.',
             banner: false,
           })] }).catch(() => {});
@@ -428,7 +428,7 @@ module.exports = {
               ? { ViewChannel: true, ReadMessageHistory: true, SendMessages: false, AttachFiles: false, AddReactions: false }
               : { ViewChannel: true, ReadMessageHistory: true, SendMessages: true, AttachFiles: true, AddReactions: null });
           } catch (err) {
-            return interaction.reply({ embeds: [ui.error('couldn\'t change permissions', `${err.message}. Give VX Bot **Manage Channels** and **Manage Roles** in the ticket category.`)], ephemeral: true });
+            return interaction.reply({ embeds: [ui.error('couldn\'t change permissions', `${err.message}. Give VN Bot **Manage Channels** and **Manage Roles** in the ticket category.`)], ephemeral: true });
           }
           if (freeze) frozenTickets.add(interaction.channel.id); else frozenTickets.delete(interaction.channel.id);
 
@@ -491,7 +491,7 @@ module.exports = {
           const applicant = applicantId ? await client.users.fetch(applicantId).catch(() => null) : null;
           applicant?.send({ embeds: [vx.card({
             client, module: 'applications', tone: 'red', icon: 'no',
-            title: 'application denied', sub: 'your vx nation application didn\'t go through this time',
+            title: 'application denied', sub: 'your vextor nation application didn\'t go through this time',
             body: [
               vx.rows([['note', 'reason', reason || 'none given']]),
               '',

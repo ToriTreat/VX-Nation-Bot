@@ -36,7 +36,7 @@ async function execute(message, args) {
     })] });
     target.send({ embeds: [vx.card({
       module: 'moderation', tone: 'amber', icon: 'warn',
-      title: 'you got a warning in vx nation',
+      title: 'you got a warning in vextor nation',
       body: [vx.rows([['note', 'reason', reason], ['warn', 'total', vx.code(total)]]), '', '-# keep it clean. more warnings can mean a timeout or removal.'],
       banner: false,
     })] }).catch(() => {});

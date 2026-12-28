@@ -2,13 +2,14 @@
 
 const vx = require('../utils/vx');
 const { hasAnyAdminRole } = require('../config/roles');
+const banners = require('../utils/banners');
 
 // Edit these to match your clan's rules.
 const RULES = [
   ['Respect every member', 'No harassment, slurs, or targeting people in or out of game.'],
   ['Keep matches clean', 'Win or lose, no toxicity. Trash talk stays friendly.'],
   ['No cheating or exploits', 'Exploiting in Ink Game gets you removed from the clan.'],
-  ['Represent VX properly', 'Your tag reflects the whole clan. Act like it.'],
+  ['Represent VN properly', 'Your tag reflects the whole clan. Act like it.'],
   ['No advertising', 'No other clans, servers or links without staff approval.'],
   ['Listen to staff', 'Staff decisions are final. Disagree in a ticket, not in chat.'],
 ];
@@ -43,8 +44,8 @@ async function execute(message) {
     title: 'rules for grinding',
     sub: 'follow these in every grind match',
     body: [vx.divider(), '', grind],
-    banner: false,
-  })] });
+    image: banners.url('grinding'),
+  })], files: [banners.file('grinding')] });
   message.delete().catch(() => {});
 }
 

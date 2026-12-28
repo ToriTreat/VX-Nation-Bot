@@ -1,6 +1,6 @@
 'use strict';
 
-// VX Nation embed style. Every embed the bot sends is built here so the whole
+// Vextor Nation embed style. Every embed the bot sends is built here so the whole
 // bot looks like one thing. Edit colours, divider or footer in one place.
 const { EmbedBuilder } = require('discord.js');
 const SLOTS = require('../config/emojis');
@@ -13,7 +13,7 @@ const COLOR = {
   amber: 0xFFB020,
 };
 
-// ── small caps (Inju style). "x" stays plain so VX never turns into ᴠᵡ ──
+// ── small caps (Inju style). "x" stays plain so letters never turn into odd glyphs ──
 const SC = {};
 'abcdefghijklmnopqrstuvwyz'.split('').forEach((c, i) => {
   SC[c] = 'ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ'[i];
@@ -83,8 +83,8 @@ function card(o = {}) {
 
   const em = new EmbedBuilder()
     .setColor(COLOR[o.tone] ?? COLOR.base)
-    .setAuthor({ name: `VX NATION  ・  ${sc(o.module || 'system')}`, iconURL: url(o.authorIcon) || avatar })
-    .setFooter({ text: `VX BOT V2  ・  ${sc(o.module || 'system')}`, iconURL: avatar })
+    .setAuthor({ name: `VEXTOR NATION  ・  ${sc(o.module || 'system')}`, iconURL: url(o.authorIcon) || avatar })
+    .setFooter({ text: `VN BOT V2  ・  ${sc(o.module || 'system')}`, iconURL: avatar })
     .setTimestamp();
 
   const desc = [head, sub, head || sub ? '' : null, body].filter((x) => x != null).join('\n').trim();
