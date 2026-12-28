@@ -61,7 +61,6 @@ async function execute(message, args = []) {
       failed.length ? `\n-# ${failed.slice(0, 5).join(', ')}` : null,
       failed.some((f) => /maximum|no slots/i.test(f)) ? `\n${vx.e('warn')} Your server is out of emoji slots. Delete a few you don't use and run it again.` : null,
     ],
-    banner: false,
   })] });
 }
 

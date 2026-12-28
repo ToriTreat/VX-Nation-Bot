@@ -6,7 +6,7 @@ Discord bot for **Vextor Nation**, an official competitive clan for Roblox Ink G
 - **Clan Application & Tryout System:** Gate access to the server with an in-depth ticket system. Prospective members submit an interactive modal application checking **Level 35+** and **50+ Wins**, with mandatory screenshot or video proof verification.
 - **Staff Control Buttons:** One-click `ACCEPT CLAN MEMBER` and `REJECT APPLICATION` directly inside applicant ticket channels, with automatic clan role assignment.
 - **Configurable Welcome System:** Automatic styled Ink Game embed sent when new members join, displaying account creation age, clan requirements, and application instructions.
-- **Branded Embeds & Banners:** Clean banners with the official VN slashed-cut logo (welcome, rules, grinding rules, applications, moderation, info, staff and general commands).
+- **Branded Embeds & Banners:** Clean banners with the official VN slashed-cut logo (welcome, rules, applications, moderation, info, staff and general commands).
 - **Complete Clan Moderation Suite:** Full set of staff moderation tools (`!ban`, `!kick`, `!timeout`, `!warn`, `!warnings`, `!purge`, `!lock`, `!unlock`, `!slowmode`).
 
 ## ⚙️ Setup

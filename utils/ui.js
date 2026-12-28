@@ -17,7 +17,7 @@ module.exports = {
   noPerm:  (...a) => { const [need = 'Staff'] = shift(a); return vx.noPerm(need); },
   confirmPrompt(...a) {
     const [title, body, confirmId, cancelId] = shift(a);
-    const embed = vx.card({ module: 'moderation', tone: 'amber', icon: 'warn', title, body, banner: false });
+    const embed = vx.card({ module: 'moderation', tone: 'amber', icon: 'warn', title, body });
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId(confirmId).setLabel('Confirm').setStyle(ButtonStyle.Danger),
       new ButtonBuilder().setCustomId(cancelId).setLabel('Cancel').setStyle(ButtonStyle.Secondary),

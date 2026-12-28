@@ -30,7 +30,6 @@ async function show(message, savedNote) {
       `${vx.e('level')} **${vx.sc('requirements')}** ・ lvl ${vx.code(`${config.minLevel}+`)} ・ wins ${vx.code(`${config.minWins}+`)}`,
       '-# requirements come from MIN_LEVEL and MIN_WINS on your host',
     ],
-    banner: false,
   })] });
 }
 

@@ -19,13 +19,14 @@ const NEEDED = [
 function buildWelcome(member, { rulesId, applyId }) {
   const rules = rulesId ? `<#${rulesId}>` : 'the rules channel';
   const apply = applyId ? `<#${applyId}>` : 'the applications channel';
-  const player = String(member.guild.memberCount).padStart(3, '0');
+  // Random Ink Game player number, 001 to 456
+  const player = String(Math.floor(Math.random() * 456) + 1).padStart(3, '0');
 
   return vx.card({
     client: member.client,
     image: banners.url('welcome'),
     module: 'welcome', tone: 'pink', icon: 'sparkle',
-    title: `player ${player} has entered`,
+    title: `welcome player ${player}`,
     sub: `welcome to vextor nation, ${member.user.username}`,
     thumb: member.user.displayAvatarURL({ size: 256 }),
     body: [

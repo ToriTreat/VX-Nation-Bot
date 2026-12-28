@@ -150,7 +150,6 @@ async function openSupportTicket(interaction, reasonValue) {
           ? 'say who, what happened, and post screenshots or clips'
           : 'say what you need in one message, it gets answered faster'],
       ])],
-      banner: false,
     })],
     components: [ticketRow('general')],
   });
@@ -203,7 +202,6 @@ async function sendTranscript(client, ticket, closer, channelName, msgs, guild, 
         ? `-# ${vx.e('book')} download the file below and open it in your browser to read the whole ticket, embeds and images included`
         : `-# ${vx.e('warn')} the html transcript couldn't be made, a text copy is attached instead`,
     ],
-    banner: false,
   });
 
   let file = htmlFile;
@@ -326,13 +324,11 @@ module.exports = {
               ['staff', 'by', `<@${user.id}>`],
               ['shield', 'roles', roleNote],
             ]),
-            banner: false,
           })] });
           applicant?.send({ embeds: [vx.card({
             client, module: 'applications', tone: 'green', icon: 'yes',
             title: "you're in", sub: 'your vextor nation application was accepted',
             body: '> The rest of the server is open to you now. Rep the tag.',
-            banner: false,
           })] }).catch(() => {});
           return;
         }
@@ -365,7 +361,7 @@ module.exports = {
           if (!(await canManageTicket(interaction))) return interaction.reply({ embeds: [ui.noPerm('Staff or the ticket owner')], ephemeral: true });
           ticketClosePending.set(interaction.channel.id, { clickerId: user.id, ts: Date.now() });
           return interaction.reply({
-            embeds: [vx.card({ module: 'tickets', tone: 'amber', icon: 'lock', title: 'close this ticket?', sub: 'a transcript gets saved to the logs', banner: false })],
+            embeds: [vx.card({ module: 'tickets', tone: 'amber', icon: 'lock', title: 'close this ticket?', sub: 'a transcript gets saved to the logs' })],
             components: [new ActionRowBuilder().addComponents(
               button('ticket_close_confirm', 'Close it', ButtonStyle.Danger),
               button('ticket_close_cancel', 'Keep open', ButtonStyle.Secondary),
@@ -382,7 +378,7 @@ module.exports = {
           if (!(await canManageTicket(interaction))) return interaction.reply({ embeds: [ui.noPerm('Staff or the ticket owner')], ephemeral: true });
           ticketClosePending.delete(interaction.channel.id);
           await interaction.update({
-            embeds: [vx.card({ module: 'tickets', icon: 'loading', title: 'closing', sub: `deleting this channel ${vx.ts(Date.now() + 5000)}`, banner: false })],
+            embeds: [vx.card({ module: 'tickets', icon: 'loading', title: 'closing', sub: `deleting this channel ${vx.ts(Date.now() + 5000)}` })],
             components: [],
           });
 
@@ -442,7 +438,6 @@ module.exports = {
               ['staff', freeze ? 'frozen by' : 'unfrozen by', `<@${user.id}>`],
               ['member', 'owner', `<@${ownerId}>`],
             ]),
-            banner: false,
           })], allowedMentions: { parse: [] } }).catch(() => {});
           return;
         }
@@ -486,7 +481,6 @@ module.exports = {
               ['staff', 'by', `<@${user.id}>`],
               ['note', 'reason', reason || 'none given'],
             ]),
-            banner: false,
           })] });
           const applicant = applicantId ? await client.users.fetch(applicantId).catch(() => null) : null;
           applicant?.send({ embeds: [vx.card({
@@ -497,7 +491,6 @@ module.exports = {
               '',
               `> You can apply again once you hit lvl **${config.minLevel}+** and **${config.minWins}+** wins.`,
             ],
-            banner: false,
           })] }).catch(() => {});
           return;
         }

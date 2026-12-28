@@ -26,27 +26,43 @@ const GRINDING = [
 
 const SHAPES = ['circle', 'triangle', 'square'];
 
-async function execute(message) {
-  if (!hasAnyAdminRole(message.member)) return message.reply({ embeds: [vx.noPerm('Admin')] });
+// Clan rules and grinding rules in one embed, under the rules banner.
+function buildRules() {
   const list = RULES.map(([t, d], i) =>
     `${vx.e(SHAPES[i % 3])} **${vx.code(String(i + 1).padStart(2, '0'))} ${t}**\n> ${d}`).join('\n\n');
+  const grind = GRINDING.map((r, i) =>
+    `${vx.e(SHAPES[i % 3])} **${vx.code(String(i + 1).padStart(2, '0'))}** ${r}`).join('\n');
 
-  await message.channel.send({ embeds: [vx.card({
+  return vx.card({
     module: 'rules', tone: 'pink', icon: 'book',
     title: 'clan rules',
     sub: 'read them once. breaking them means a warn, timeout or removal.',
-    body: [vx.divider(), '', list],
-  })] });
+    body: [
+      vx.divider(), '', list, '',
+      `${vx.e('gamepad')} **${vx.sc('rules for grinding')}**`,
+      '-# follow these in every grind match',
+      '', grind,
+    ],
+    image: banners.url('rules'),
+  });
+}
 
-  const grind = GRINDING.map((r, i) => `${vx.e(SHAPES[i % 3])} **${vx.code(String(i + 1).padStart(2, '0'))}** ${r}`).join('\n');
-  await message.channel.send({ embeds: [vx.card({
-    module: 'rules', tone: 'pink', icon: 'gamepad',
-    title: 'rules for grinding',
-    sub: 'follow these in every grind match',
-    body: [vx.divider(), '', grind],
-    image: banners.url('grinding'),
-  })], files: [banners.file('grinding')] });
+// Running it again replaces the rules the bot posted before in this channel
+// (the old one gets deleted), so the channel never has two copies.
+async function removeOld(channel, botId) {
+  const recent = await channel.messages.fetch({ limit: 50 }).catch(() => null);
+  if (!recent) return 0;
+  const old = recent.filter((m) => m.author.id === botId
+    && m.embeds.some((em) => /ʀᴜʟᴇꜱ/.test(em.author?.name || '')));
+  for (const m of old.values()) await m.delete().catch(() => {});
+  return old.size;
+}
+
+async function execute(message) {
+  if (!hasAnyAdminRole(message.member)) return message.reply({ embeds: [vx.noPerm('Admin')] });
+  await removeOld(message.channel, message.client.user.id);
+  await message.channel.send({ embeds: [buildRules()], files: [banners.file('rules')] });
   message.delete().catch(() => {});
 }
 
-module.exports = { name: 'rules', execute, RULES, GRINDING };
+module.exports = { name: 'rules', execute, buildRules, removeOld, RULES, GRINDING };

@@ -7,6 +7,7 @@ const antiCrash = require('./utils/antichrash');
 const logger = require('./utils/logger');
 
 antiCrash();
+require('./utils/banners').install();
 
 const client = new Client({
   intents: [

@@ -16,7 +16,7 @@ const reason = (b) =>
 // private: the reply itself is only visible to the person who ran it.
 const DEFS = [
   { private: true, data: new SlashCommandBuilder().setName('help').setDescription('Browse VN Bot commands by topic') },
-  { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post the Vextor Nation rules (admin)') },
+  { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post or replace the Vextor Nation rules (admin)') },
   { data: new SlashCommandBuilder().setName('info').setDescription('Vextor Nation server info') },
   { data: new SlashCommandBuilder().setName('botinfo').setDescription('Bot status and uptime') },
   { data: new SlashCommandBuilder().setName('serverinfo').setDescription('Server overview and stats') },

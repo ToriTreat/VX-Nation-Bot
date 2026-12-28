@@ -69,8 +69,14 @@ const ts = (date, style = 'R') => `<t:${Math.floor(new Date(date).getTime() / 10
  *  sub     small grey line under the title
  *  body    string or array of lines
  *  tone    base | pink | green | red | amber
- *  banner  false to keep this embed banner-free (errors, prompts)
  */
+// Which banner each embed module uses
+const MODULE_BANNERS = {
+  moderation: 'moderation', welcome: 'welcome', rules: 'rules',
+  applications: 'application', tickets: 'application', support: 'application',
+  info: 'info', staff: 'staff', setup: 'staff', help: 'command', system: 'command',
+};
+
 const url = (u) => (typeof u === 'string' && /^(https?|attachment):\/\//.test(u) ? u : undefined);
 
 function card(o = {}) {
@@ -92,16 +98,18 @@ function card(o = {}) {
   if (o.fields?.length) em.addFields(o.fields);
   if (url(o.thumb)) em.setThumbnail(o.thumb);
   if (url(o.image)) em.setImage(o.image);
-  if (o.banner === false || o.image) em.noBanner = true;
+  if (o.image) em.noBanner = true;
+  // Every embed gets a banner. Which one depends on the embed's module.
+  em.bannerKind = o.bannerKind || MODULE_BANNERS[o.module] || 'command';
   return em;
 }
 
 // ── status shortcuts (no banner, short and to the point) ──
-const ok   = (title, text, client) => card({ client, module: 'system', tone: 'green', icon: 'yes',  title, body: text, banner: false });
+const ok   = (title, text, client) => card({ client, module: 'system', tone: 'green', icon: 'yes',  title, body: text });
 const fail = (title, text, hint, client) => card({ client, module: 'system', tone: 'red', icon: 'no', title,
-  body: [text, hint ? `-# usage ・ ${code(hint)}` : null], banner: false });
-const warn = (title, text, client) => card({ client, module: 'system', tone: 'amber', icon: 'warn', title, body: text, banner: false });
-const note = (title, text, client) => card({ client, module: 'system', icon: 'arrow', title, body: text, banner: false });
+  body: [text, hint ? `-# usage ・ ${code(hint)}` : null] });
+const warn = (title, text, client) => card({ client, module: 'system', tone: 'amber', icon: 'warn', title, body: text });
+const note = (title, text, client) => card({ client, module: 'system', icon: 'arrow', title, body: text });
 const noPerm = (need, client) => fail('no access', `You need **${need}** to use this.`, null, client);
 
-module.exports = { COLOR, sc, bind, e, btnEmoji, divider, line, row, rows, code, ts, card, ok, fail, warn, note, noPerm };
+module.exports = { MODULE_BANNERS, COLOR, sc, bind, e, btnEmoji, divider, line, row, rows, code, ts, card, ok, fail, warn, note, noPerm };
