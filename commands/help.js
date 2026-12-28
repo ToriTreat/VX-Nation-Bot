@@ -12,7 +12,7 @@ const TOPICS = [
   ['join', 'Joining & support', 'ticket', 'how to apply or get help', 'member', null],
   ['general', 'General', 'info', 'server, bot and member info', 'member', [
     ['help', 'this menu'],
-    ['info', 'vextor nation at a glance'],
+    ['info', 'vexor nation at a glance'],
     ['serverinfo', 'server stats'],
     ['botinfo', 'bot status and ping'],
     ['userinfo', 'look up a member'],

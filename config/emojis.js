@@ -1,6 +1,6 @@
 'use strict';
 
-// Vextor Nation emoji slots.
+// Vexor Nation emoji slots.
 //
 // Every slot looks for a server emoji with the name on the left (e.g. vx_yes).
 // Run /setup-emojis once and the bot uploads its own VN set from assets/emojis.

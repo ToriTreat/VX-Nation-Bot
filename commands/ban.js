@@ -21,7 +21,7 @@ function buildBanResultEmbed(target, moderator, reason, action = 'ban') {
     tone: banned ? 'pink' : 'green',
     icon: banned ? 'ban' : 'yes',
     title: banned ? 'member banned' : 'ban lifted',
-    sub: banned ? 'removed from vextor nation' : 'they can rejoin vextor nation',
+    sub: banned ? 'removed from vexor nation' : 'they can rejoin vexor nation',
     thumb: target.displayAvatarURL?.({ size: 256 }),
     body: vx.rows([
       ['member', 'user', `<@${target.id}> ${vx.code(target.id)}`],

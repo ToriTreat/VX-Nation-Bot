@@ -97,7 +97,7 @@ const config = {
   embedColor: 0x07060f,
   accentColor: 0xe6145f, // Ink Game Hot Pink
   glowColor: '#e6145f',
-  footerText: 'VN Bot v2 • Vextor Nation System',
+  footerText: 'VN Bot v2 • Vexor Nation System',
   footerIcon: '',
 };
 

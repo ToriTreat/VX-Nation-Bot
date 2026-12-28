@@ -9,7 +9,7 @@ module.exports = {
     vx.bind(client);
 
     client.user.setPresence({
-      activities: [{ name: 'Vextor Nation ・ Ink Game', type: 0 }],
+      activities: [{ name: 'Vexor Nation ・ Ink Game', type: 0 }],
       status: 'dnd',
     });
 

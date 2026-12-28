@@ -1,7 +1,7 @@
 {
   "name": "vx-bot-v2",
   "version": "1.0.0",
-  "description": "VN Bot v2 — Vextor Nation Ink Game Clan Discord Bot",
+  "description": "VN Bot v2 — Vexor Nation Ink Game Clan Discord Bot",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

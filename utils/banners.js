@@ -1,6 +1,6 @@
 'use strict';
 
-// Vextor Nation banners, shipped with the bot in assets/banners and attached to
+// Vexor Nation banners, shipped with the bot in assets/banners and attached to
 // messages directly — no image hosting needed.
 const path = require('path');
 const { AttachmentBuilder, EmbedBuilder } = require('discord.js');

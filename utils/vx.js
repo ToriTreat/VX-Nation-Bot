@@ -1,6 +1,6 @@
 'use strict';
 
-// Vextor Nation embed style. Every embed the bot sends is built here so the whole
+// Vexor Nation embed style. Every embed the bot sends is built here so the whole
 // bot looks like one thing. Edit colours, divider or footer in one place.
 const { EmbedBuilder } = require('discord.js');
 const SLOTS = require('../config/emojis');
@@ -89,7 +89,7 @@ function card(o = {}) {
 
   const em = new EmbedBuilder()
     .setColor(COLOR[o.tone] ?? COLOR.base)
-    .setAuthor({ name: `VEXTOR NATION  ・  ${sc(o.module || 'system')}`, iconURL: url(o.authorIcon) || avatar })
+    .setAuthor({ name: `VEXOR NATION  ・  ${sc(o.module || 'system')}`, iconURL: url(o.authorIcon) || avatar })
     .setFooter({ text: `VN BOT V2  ・  ${sc(o.module || 'system')}`, iconURL: avatar })
     .setTimestamp();
 

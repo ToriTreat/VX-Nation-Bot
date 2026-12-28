@@ -16,14 +16,14 @@ const reason = (b) =>
 // private: the reply itself is only visible to the person who ran it.
 const DEFS = [
   { private: true, data: new SlashCommandBuilder().setName('help').setDescription('Browse VN Bot commands by topic') },
-  { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post or replace the Vextor Nation rules (admin)') },
-  { data: new SlashCommandBuilder().setName('info').setDescription('Vextor Nation server info') },
+  { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post or replace the Vexor Nation rules (admin)') },
+  { data: new SlashCommandBuilder().setName('info').setDescription('Vexor Nation server info') },
   { data: new SlashCommandBuilder().setName('botinfo').setDescription('Bot status and uptime') },
   { data: new SlashCommandBuilder().setName('serverinfo').setDescription('Server overview and stats') },
   { data: user(new SlashCommandBuilder().setName('userinfo').setDescription("Look up a member's profile"), 'Member to look up (default: you)', false) },
   { data: user(new SlashCommandBuilder().setName('avatar').setDescription("Show a member's avatar"), 'Member (default: you)', false) },
 
-  { data: reason(user(new SlashCommandBuilder().setName('ban').setDescription('Ban a user from Vextor Nation'), 'User to ban')) },
+  { data: reason(user(new SlashCommandBuilder().setName('ban').setDescription('Ban a user from Vexor Nation'), 'User to ban')) },
   { data: reason(new SlashCommandBuilder().setName('unban').setDescription('Unban a user')
       .addStringOption((o) => o.setName('user_id').setDescription('ID of the banned user').setRequired(true))) },
   { data: reason(user(new SlashCommandBuilder().setName('kick').setDescription('Kick a member'), 'Member to kick')) },

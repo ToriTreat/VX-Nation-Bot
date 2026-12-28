@@ -27,7 +27,7 @@ function buildWelcome(member, { rulesId, applyId }) {
     image: banners.url('welcome'),
     module: 'welcome', tone: 'pink', icon: 'sparkle',
     title: `welcome player ${player}`,
-    sub: `welcome to vextor nation, ${member.user.username}`,
+    sub: `welcome to vexor nation, ${member.user.username}`,
     thumb: member.user.displayAvatarURL({ size: 256 }),
     body: [
       vx.divider(),
@@ -50,7 +50,7 @@ function buildBotWelcome(member) {
     image: banners.url('welcome'),
     module: 'welcome', tone: 'base', icon: 'gamepad',
     title: 'bot added',
-    sub: `${member.user.username} just joined vextor nation`,
+    sub: `${member.user.username} just joined vexor nation`,
     thumb: member.user.displayAvatarURL({ size: 256 }),
     body: [
       vx.rows([

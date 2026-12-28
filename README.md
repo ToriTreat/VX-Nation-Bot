@@ -1,6 +1,6 @@
-# VN Bot v2 — Vextor Nation (Roblox Ink Game Clan)
+# VN Bot v2 — Vexor Nation (Roblox Ink Game Clan)
 
-Discord bot for **Vextor Nation**, an official competitive clan for Roblox Ink Game.
+Discord bot for **Vexor Nation**, an official competitive clan for Roblox Ink Game.
 
 ## 🚀 Key Features
 - **Clan Application & Tryout System:** Gate access to the server with an in-depth ticket system. Prospective members submit an interactive modal application checking **Level 35+** and **50+ Wins**, with mandatory screenshot or video proof verification.
@@ -17,7 +17,7 @@ Discord bot for **Vextor Nation**, an official competitive clan for Roblox Ink G
 In the Discord Developer Portal, turn on the **Server Members** and **Message Content** intents.
 
 ## 🖼️ Banners
-Banners live in `assets/banners/` and are attached automatically, no hosting needed. Every banner uses the same wavy checker background with the VN logo, the Vextor Nation name and a topic tag.
+Banners live in `assets/banners/` and are attached automatically, no hosting needed. Every banner uses the same wavy checker background with the VN logo, the Vexor Nation name and a topic tag.
 - Punishment commands (ban, unban, kick, timeout, warn, warnings) use `vx_moderation.jpg`
 - Info commands (avatar, botinfo, serverinfo, userinfo, info) use `vx_info.jpg`
 - Staff tools (lock, unlock, purge, slowmode, role, say, dm) use `vx_staff.jpg`

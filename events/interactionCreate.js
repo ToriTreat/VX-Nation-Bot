@@ -161,7 +161,7 @@ async function openSupportTicket(interaction, reasonValue) {
 // expire. If that makes the file too big for Discord, it's rebuilt without them.
 async function buildHtmlTranscript(channel, ticket) {
   const filename = `transcript-${(ticket?.ticketId || channel.name).replace(/[^a-z0-9-]/gi, '-')}.html`;
-  const opts = { limit: -1, filename, poweredBy: false, hydrate: true, footerText: 'Vextor Nation  ・  {number} message{s}' };
+  const opts = { limit: -1, filename, poweredBy: false, hydrate: true, footerText: 'Vexor Nation  ・  {number} message{s}' };
   try {
     let file = await createTranscript(channel, { ...opts, saveImages: true });
     if (file.attachment?.length > 9.5 * 1024 * 1024) file = await createTranscript(channel, { ...opts, saveImages: false });
@@ -218,7 +218,7 @@ function applicationModal() {
   const input = (id, label, placeholder, style = TextInputStyle.Short, required = true, max = 30) =>
     new ActionRowBuilder().addComponents(new TextInputBuilder()
       .setCustomId(id).setLabel(label).setPlaceholder(placeholder).setStyle(style).setRequired(required).setMaxLength(max));
-  return new ModalBuilder().setCustomId('vx_application_modal').setTitle('Vextor Nation application').addComponents(
+  return new ModalBuilder().setCustomId('vx_application_modal').setTitle('Vexor Nation application').addComponents(
     input('roblox_username', 'Roblox username', 'exact username, not display name'),
     input('ink_level', `Ink Game level (need ${config.minLevel}+)`, 'e.g. 42', TextInputStyle.Short, true, 6),
     input('ink_wins', `Total wins (need ${config.minWins}+)`, 'e.g. 75', TextInputStyle.Short, true, 7),
@@ -327,7 +327,7 @@ module.exports = {
           })] });
           applicant?.send({ embeds: [vx.card({
             client, module: 'applications', tone: 'green', icon: 'yes',
-            title: "you're in", sub: 'your vextor nation application was accepted',
+            title: "you're in", sub: 'your vexor nation application was accepted',
             body: '> The rest of the server is open to you now. Rep the tag.',
           })] }).catch(() => {});
           return;
@@ -485,7 +485,7 @@ module.exports = {
           const applicant = applicantId ? await client.users.fetch(applicantId).catch(() => null) : null;
           applicant?.send({ embeds: [vx.card({
             client, module: 'applications', tone: 'red', icon: 'no',
-            title: 'application denied', sub: 'your vextor nation application didn\'t go through this time',
+            title: 'application denied', sub: 'your vexor nation application didn\'t go through this time',
             body: [
               vx.rows([['note', 'reason', reason || 'none given']]),
               '',

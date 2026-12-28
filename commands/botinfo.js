@@ -7,7 +7,7 @@ async function execute(message) {
   const c = message.client;
   await message.reply({ embeds: [vx.card({
     module: 'info', icon: 'a_logo',
-    title: 'vn bot v2', sub: 'built for vextor nation',
+    title: 'vn bot v2', sub: 'built for vexor nation',
     thumb: c.user.displayAvatarURL({ size: 256 }),
     body: vx.rows([
       ['online', 'status', 'online'],
