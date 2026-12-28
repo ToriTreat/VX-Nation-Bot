@@ -6,7 +6,7 @@ Discord bot for **VX Nation**, an official competitive clan for Roblox Ink Game.
 - **Clan Application & Tryout System:** Gate access to the server with an in-depth ticket system. Prospective members submit an interactive modal application checking **Level 35+** and **50+ Wins**, with mandatory screenshot or video proof verification.
 - **Staff Control Buttons:** One-click `ACCEPT CLAN MEMBER` and `REJECT APPLICATION` directly inside applicant ticket channels, with automatic clan role assignment.
 - **Configurable Welcome System:** Automatic styled Ink Game embed sent when new members join, displaying account creation age, clan requirements, and application instructions.
-- **Branded Embeds & Banners:** Clean banners with the official VX slashed-cut logo (welcome, rules, applications, moderation, info, staff and six everyday banners).
+- **Branded Embeds & Banners:** Clean banners with the official VX slashed-cut logo (welcome, rules, applications, moderation, info, staff and general commands).
 - **Complete Clan Moderation Suite:** Full set of staff moderation tools (`!ban`, `!kick`, `!timeout`, `!warn`, `!warnings`, `!purge`, `!lock`, `!unlock`, `!slowmode`).
 
 ## ⚙️ Setup
@@ -22,7 +22,7 @@ Banners live in `assets/banners/` and are attached automatically, no hosting nee
 - Info commands (avatar, botinfo, serverinfo, userinfo, info) use `vx_info.jpg`
 - Staff tools (lock, unlock, purge, slowmode, role, say, dm) use `vx_staff.jpg`
 - Welcome, rules and application messages use their own banners
-- Everything else, like help, gets a random one of the six everyday banners (`vx_everyday_1.jpg` to `vx_everyday_6.jpg`)
+- Everything else, like help, uses `vx_command.jpg`
 
 To swap which banner a command uses, edit `COMMAND_BANNERS` in `utils/banners.js`.
 

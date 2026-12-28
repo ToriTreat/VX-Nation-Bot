@@ -13,6 +13,16 @@ const RULES = [
   ['Listen to staff', 'Staff decisions are final. Disagree in a ticket, not in chat.'],
 ];
 
+// Rules for grinding matches together.
+const GRINDING = [
+  'Kill randoms and guards',
+  'Equip doc or UI',
+  'Vote for tug and sac if possible',
+  'Vote for rebel ( X )',
+  'Do not AFK in intermissions, for fast matches',
+  'If one of us dies in rebel and the door still gets opened, the one who opened it gets a warning or blacklist',
+];
+
 const SHAPES = ['circle', 'triangle', 'square'];
 
 async function execute(message) {
@@ -26,7 +36,16 @@ async function execute(message) {
     sub: 'read them once. breaking them means a warn, timeout or removal.',
     body: [vx.divider(), '', list],
   })] });
+
+  const grind = GRINDING.map((r, i) => `${vx.e(SHAPES[i % 3])} **${vx.code(String(i + 1).padStart(2, '0'))}** ${r}`).join('\n');
+  await message.channel.send({ embeds: [vx.card({
+    module: 'rules', tone: 'pink', icon: 'gamepad',
+    title: 'rules for grinding',
+    sub: 'follow these in every grind match',
+    body: [vx.divider(), '', grind],
+    banner: false,
+  })] });
   message.delete().catch(() => {});
 }
 
-module.exports = { name: 'rules', execute, RULES };
+module.exports = { name: 'rules', execute, RULES, GRINDING };
