@@ -17,6 +17,9 @@ const reason = (b) =>
 const DEFS = [
   { private: true, data: new SlashCommandBuilder().setName('help').setDescription('Browse VN Bot commands by topic') },
   { silent: true, data: new SlashCommandBuilder().setName('rules').setDescription('Post or replace the Vexor Nation rules (admin)') },
+  { silent: true, data: new SlashCommandBuilder().setName('application').setDescription('Post or replace the clan application panel (admin)') },
+  { silent: true, data: new SlashCommandBuilder().setName('support').setDescription('Post or replace the support ticket panel (admin)') },
+  { data: new SlashCommandBuilder().setName('apply').setDescription('Apply to join Vexor Nation') },
   { data: new SlashCommandBuilder().setName('info').setDescription('Vexor Nation server info') },
   { data: new SlashCommandBuilder().setName('botinfo').setDescription('Bot status and uptime') },
   { data: new SlashCommandBuilder().setName('serverinfo').setDescription('Server overview and stats') },

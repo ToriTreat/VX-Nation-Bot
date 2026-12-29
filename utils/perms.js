@@ -18,6 +18,7 @@ const COMMANDS = {
   userinfo:      { level: 'member' },
   avatar:        { level: 'member' },
   warnings:      { level: 'member' }, // members only see their own
+  apply:         { level: 'member' },
 
   warn:          { level: 'staff', hide: P.ModerateMembers },
   timeout:       { level: 'staff', hide: P.ModerateMembers },
@@ -33,6 +34,8 @@ const COMMANDS = {
 
   ban:           { level: 'admin', hide: P.BanMembers },
   rules:         { level: 'admin', hide: P.ManageGuild },
+  application:   { level: 'admin', hide: P.ManageGuild },
+  support:       { level: 'admin', hide: P.ManageGuild },
   config:        { level: 'admin', hide: P.ManageGuild },
   'setup-emojis':{ level: 'admin', hide: P.ManageGuild },
 };

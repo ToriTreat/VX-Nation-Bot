@@ -53,3 +53,10 @@ Run `/setup-emojis` once (admin; `refresh: true` swaps old bot emojis for the ne
 Some animated ones show up in embeds (check marks, alerts, the ticket bell, freeze, loading). The rest are just for the server: heart, fire, crown, trophy, skull, star, party, eyes, zap, wave, gg and a glitching VN logo.
 To use your own emoji for any slot, upload it with the same name (e.g. `vx_yes`, `vx_circle`) and the bot uses yours instead.
 The full list of slots is in `config/emojis.js`.
+
+## Application and support panels
+
+- `/application` (admin) posts the application panel with the Apply button. Running it again replaces the old panel in that channel.
+- `/support` (admin) posts the support ticket panel with the reason dropdown. It also replaces its old panel.
+- `/apply` (everyone) opens the application form directly, the same as pressing Apply.
+- Applicants need `VN_` at the start of their server display name, e.g. `VN_ToriTreat`. Without it they are denied automatically before the form opens. Change the prefix with `NAME_PREFIX` in your env.

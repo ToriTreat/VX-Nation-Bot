@@ -22,7 +22,7 @@ const BANNERS = {
 const COMMAND_BANNERS = {
   ban: 'moderation', unban: 'moderation', kick: 'moderation',
   timeout: 'moderation', warn: 'moderation', warnings: 'moderation',
-  help: 'command', rules: 'rules', ticket: 'application',
+  help: 'command', rules: 'rules', application: 'application', apply: 'application',
   avatar: 'info', botinfo: 'info', serverinfo: 'info', userinfo: 'info', info: 'info',
   lock: 'staff', unlock: 'staff', purge: 'staff', slowmode: 'staff', role: 'staff',
   say: 'staff', dm: 'staff', support: 'command',

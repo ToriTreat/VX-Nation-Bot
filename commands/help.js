@@ -18,6 +18,7 @@ const TOPICS = [
     ['userinfo', 'look up a member'],
     ['avatar', 'grab someone\'s avatar'],
     ['warnings', 'see your own warnings'],
+    ['apply', 'apply to join the clan'],
   ]],
   ['moderation', 'Moderation', 'gavel', 'warn, mute, kick and ban', 'staff', [
     ['warn', 'official warning, gets logged'],
@@ -38,9 +39,11 @@ const TOPICS = [
     ['say', 'post a message as the bot'],
     ['dm', 'dm a member as the bot'],
   ]],
-  ['setup', 'Setup', 'settings', 'rules, channels and emojis', 'admin', [
+  ['setup', 'Setup', 'settings', 'rules, panels, channels and emojis', 'admin', [
     ['config', 'see or change the bot\'s channels'],
     ['rules', 'post the clan rules'],
+    ['application', 'post the application panel'],
+    ['support', 'post the support ticket panel'],
     ['setup-emojis', 'upload the vn emoji set'],
   ]],
 ];

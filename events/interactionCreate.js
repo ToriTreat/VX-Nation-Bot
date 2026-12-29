@@ -16,6 +16,7 @@ const logger = require('../utils/logger');
 const ui = require('../utils/ui');
 const vx = require('../utils/vx');
 const banners = require('../utils/banners');
+const applyRules = require('../utils/apply');
 const settings = require('../utils/settings');
 const { getPending, clearPending, buildBanResultEmbed } = require('../commands/ban');
 
@@ -213,6 +214,32 @@ async function sendTranscript(client, ticket, closer, channelName, msgs, guild, 
   await ch.send({ embeds: [embed], files: [file], allowedMentions: { parse: [] } }).catch((err) => logger.warn(`Transcript not sent: ${err.message}`));
 }
 
+// Opens the application form, after checking the VN name rule and open tickets.
+// Used by the Apply button and by /apply.
+async function startApplication(interaction) {
+  const { guild, user } = interaction;
+  const member = interaction.member || await guild.members.fetch(user.id).catch(() => null);
+  if (!applyRules.hasPrefix(member, user)) {
+    const p = config.namePrefix;
+    return interaction.reply({ embeds: [vx.card({
+      module: 'applications', tone: 'red', icon: 'no',
+      title: 'application denied',
+      sub: `your display name needs ${p} at the start`,
+      body: [
+        vx.rows([
+          ['id', 'now', vx.code(applyRules.displayName(member, user))],
+          ['yes', 'needed', vx.code(`${p}${user.username}`)],
+        ]),
+        '',
+        `> Right-click your name (or tap it on mobile) > **Edit Server Profile** > set your nickname, then apply again.`,
+      ],
+    })], ephemeral: true });
+  }
+  const open = await existingTicketFor(guild, user.id, 'application');
+  if (open) return interaction.reply({ embeds: [ui.warning('already applied', `Your application is still open: ${open}`)], ephemeral: true });
+  return interaction.showModal(applicationModal());
+}
+
 // ── application modal ────────────────────────────────────────────────────────
 function applicationModal() {
   const input = (id, label, placeholder, style = TextInputStyle.Short, required = true, max = 30) =>
@@ -241,6 +268,7 @@ function applicationEmbed(user, a) {
       '',
       vx.rows([
         ['member', 'discord', `<@${user.id}> ・ account ${vx.ts(user.createdTimestamp)}`],
+        ['id', 'name', `${vx.code(a.displayName || '—')} ${vx.e(a.displayName?.toLowerCase().startsWith(config.namePrefix.toLowerCase()) ? 'yes' : 'no')} ・ needs ${config.namePrefix}`],
         ['gamepad', 'roblox', `[${a.roblox}](https://www.roblox.com/search/users?keyword=${encodeURIComponent(a.roblox)})`],
         ['level', 'level', `${vx.code(a.levelRaw)} ${vx.e(okLevel ? 'yes' : 'no')} ・ need ${config.minLevel}+`],
         ['trophy', 'wins', `${vx.code(a.winsRaw)} ${vx.e(okWins ? 'yes' : 'no')} ・ need ${config.minWins}+`],
@@ -260,6 +288,8 @@ module.exports = {
   async execute(interaction) {
     if (interaction.isChatInputCommand()) {
       if (!interaction.guild) return interaction.reply({ content: 'VN Bot commands only work inside the server.', ephemeral: true }).catch(() => {});
+      // /apply opens a form, so it can't go through the normal (deferred) slash flow
+      if (interaction.commandName === 'apply') return startApplication(interaction).catch((err) => logger.warn(`/apply failed: ${err.message}`));
       return require('../slash/handler').handle(interaction);
     }
 
@@ -285,11 +315,7 @@ module.exports = {
 
       // ── buttons ────────────────────────────────────────────────────────────
       if (interaction.isButton()) {
-        if (customId === 'vx_apply_open_modal') {
-          const open = await existingTicketFor(guild, user.id, 'application');
-          if (open) return interaction.reply({ embeds: [ui.warning('already applied', `Your application is still open: ${open}`)], ephemeral: true });
-          return interaction.showModal(applicationModal());
-        }
+        if (customId === 'vx_apply_open_modal') return startApplication(interaction);
 
         // Button from older panels. New panels use the /support dropdown.
         if (customId === 'vx_general_support') return openSupportTicket(interaction, 'other');
@@ -448,12 +474,17 @@ module.exports = {
       if (interaction.isModalSubmit()) {
         if (customId === 'vx_application_modal') {
           await interaction.deferReply({ ephemeral: true });
+          const applicant = await guild.members.fetch(user.id).catch(() => interaction.member);
+          if (!applyRules.hasPrefix(applicant, user)) {
+            return interaction.editReply({ embeds: [ui.warning('application denied', `Your display name needs **${config.namePrefix}** at the start, e.g. \`${config.namePrefix}${user.username}\`. Change your server nickname and apply again.`)] });
+          }
+          const displayName = applyRules.displayName(applicant, user);
           const roblox = interaction.fields.getTextInputValue('roblox_username').trim();
           const levelRaw = interaction.fields.getTextInputValue('ink_level').trim();
           const winsRaw = interaction.fields.getTextInputValue('ink_wins').trim();
           const notes = interaction.fields.getTextInputValue('proof_notes')?.trim() || '';
           const answers = {
-            roblox, levelRaw, winsRaw, notes,
+            roblox, levelRaw, winsRaw, notes, displayName,
             level: parseInt(levelRaw.replace(/[^0-9]/g, ''), 10) || 0,
             wins: parseInt(winsRaw.replace(/[^0-9]/g, ''), 10) || 0,
           };

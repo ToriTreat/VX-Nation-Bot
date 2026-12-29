@@ -35,6 +35,7 @@ const envSchema = z.object({
   TRANSCRIPT_CHANNEL_ID: z.string().optional().default(''),
   MIN_LEVEL: z.string().optional().default('35'),
   MIN_WINS: z.string().optional().default('50'),
+  NAME_PREFIX: z.string().optional().default('VN_'),
   PORT: z.string().optional().default('3000'),
 });
 
@@ -87,9 +88,11 @@ const config = {
   applicationRoleId: parsed.data.APPLICATION_ROLE_ID,
   supportChannelId: parsed.data.SUPPORT_CHANNEL_ID,
   guildId: parsed.data.GUILD_ID,
-  // Application requirements. Change MIN_LEVEL / MIN_WINS in your env, then re-post the panel with /ticket.
+  // Application requirements. Change MIN_LEVEL / MIN_WINS in your env, then re-post the panel with /application.
   minLevel: parseInt(String(parsed.data.MIN_LEVEL).replace(/[^0-9]/g, ''), 10) || 35,
   minWins: parseInt(String(parsed.data.MIN_WINS).replace(/[^0-9]/g, ''), 10) || 50,
+  // Applicants need this at the start of their server display name, e.g. VN_ToriTreat
+  namePrefix: String(parsed.data.NAME_PREFIX || 'VN_').trim() || 'VN_',
   port: parseInt(parsed.data.PORT, 10) || 3000,
 
 
