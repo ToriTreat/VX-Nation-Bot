@@ -214,27 +214,11 @@ async function sendTranscript(client, ticket, closer, channelName, msgs, guild, 
   await ch.send({ embeds: [embed], files: [file], allowedMentions: { parse: [] } }).catch((err) => logger.warn(`Transcript not sent: ${err.message}`));
 }
 
-// Opens the application form, after checking the VN name rule and open tickets.
+// Opens the application form (after checking for an open ticket). The VN name
+// rule is checked on the Roblox account once the form comes back.
 // Used by the Apply button and by /apply.
 async function startApplication(interaction) {
   const { guild, user } = interaction;
-  const member = interaction.member || await guild.members.fetch(user.id).catch(() => null);
-  if (!applyRules.hasPrefix(member, user)) {
-    const p = config.namePrefix;
-    return interaction.reply({ embeds: [vx.card({
-      module: 'applications', tone: 'red', icon: 'no',
-      title: 'application denied',
-      sub: `your display name needs ${p} at the start`,
-      body: [
-        vx.rows([
-          ['id', 'now', vx.code(applyRules.displayName(member, user))],
-          ['yes', 'needed', vx.code(`${p}${user.username}`)],
-        ]),
-        '',
-        `> Right-click your name (or tap it on mobile) > **Edit Server Profile** > set your nickname, then apply again.`,
-      ],
-    })], ephemeral: true });
-  }
   const open = await existingTicketFor(guild, user.id, 'application');
   if (open) return interaction.reply({ embeds: [ui.warning('already applied', `Your application is still open: ${open}`)], ephemeral: true });
   return interaction.showModal(applicationModal());
@@ -246,7 +230,7 @@ function applicationModal() {
     new ActionRowBuilder().addComponents(new TextInputBuilder()
       .setCustomId(id).setLabel(label).setPlaceholder(placeholder).setStyle(style).setRequired(required).setMaxLength(max));
   return new ModalBuilder().setCustomId('vx_application_modal').setTitle('Vexor Nation application').addComponents(
-    input('roblox_username', 'Roblox username', 'exact username, not display name'),
+    input('roblox_username', `Roblox username (display name needs ${config.namePrefix})`, 'your @username, e.g. ToriTreat', TextInputStyle.Short, true, 20),
     input('ink_level', `Ink Game level (need ${config.minLevel}+)`, 'e.g. 42', TextInputStyle.Short, true, 6),
     input('ink_wins', `Total wins (need ${config.minWins}+)`, 'e.g. 75', TextInputStyle.Short, true, 7),
     input('proof_notes', 'Proof goes in your ticket after this', 'You\'ll need a leaderboard screenshot or clip. Anything else to add?', TextInputStyle.Paragraph, false, 300),
@@ -268,8 +252,12 @@ function applicationEmbed(user, a) {
       '',
       vx.rows([
         ['member', 'discord', `<@${user.id}> ・ account ${vx.ts(user.createdTimestamp)}`],
-        ['id', 'name', `${vx.code(a.displayName || '—')} ${vx.e(a.displayName?.toLowerCase().startsWith(config.namePrefix.toLowerCase()) ? 'yes' : 'no')} ・ needs ${config.namePrefix}`],
-        ['gamepad', 'roblox', `[${a.roblox}](https://www.roblox.com/search/users?keyword=${encodeURIComponent(a.roblox)})`],
+        ['gamepad', 'roblox', a.robloxId
+          ? `[@${a.roblox}](https://www.roblox.com/users/${a.robloxId}/profile)`
+          : `[@${a.roblox}](https://www.roblox.com/search/users?keyword=${encodeURIComponent(a.roblox)})`],
+        ['id', 'display', a.displayName
+          ? `${vx.code(a.displayName)} ${vx.e('yes')} ・ starts with ${config.namePrefix}`
+          : `${vx.e('warn')} roblox didn't answer, staff check the display name starts with ${config.namePrefix}`],
         ['level', 'level', `${vx.code(a.levelRaw)} ${vx.e(okLevel ? 'yes' : 'no')} ・ need ${config.minLevel}+`],
         ['trophy', 'wins', `${vx.code(a.winsRaw)} ${vx.e(okWins ? 'yes' : 'no')} ・ need ${config.minWins}+`],
       ]),
@@ -474,17 +462,36 @@ module.exports = {
       if (interaction.isModalSubmit()) {
         if (customId === 'vx_application_modal') {
           await interaction.deferReply({ ephemeral: true });
-          const applicant = await guild.members.fetch(user.id).catch(() => interaction.member);
-          if (!applyRules.hasPrefix(applicant, user)) {
-            return interaction.editReply({ embeds: [ui.warning('application denied', `Your display name needs **${config.namePrefix}** at the start, e.g. \`${config.namePrefix}${user.username}\`. Change your server nickname and apply again.`)] });
+          const typed = interaction.fields.getTextInputValue('roblox_username').trim().replace(/^@/, '');
+          const p = config.namePrefix;
+          const rbx = await applyRules.lookupRoblox(typed);
+          if (rbx.status === 'not_found') {
+            return interaction.editReply({ embeds: [ui.warning('roblox account not found', `I couldn't find a Roblox user called **${typed}**. Use your @username (not your display name) and apply again.`)] });
           }
-          const displayName = applyRules.displayName(applicant, user);
-          const roblox = interaction.fields.getTextInputValue('roblox_username').trim();
+          if (rbx.status === 'found' && !applyRules.hasPrefix(rbx.displayName)) {
+            return interaction.editReply({ embeds: [vx.card({
+              module: 'applications', tone: 'red', icon: 'no',
+              title: 'application denied',
+              sub: `your roblox display name needs ${p} at the start`,
+              body: [
+                vx.rows([
+                  ['gamepad', 'roblox', `@${rbx.name}`],
+                  ['id', 'now', vx.code(rbx.displayName)],
+                  ['yes', 'needed', vx.code(`${p}${rbx.name}`)],
+                ]),
+                '',
+                '> On Roblox go to **Settings > Account Info > Display Name**, change it, then apply again.',
+              ],
+            })] });
+          }
+          const roblox = rbx.status === 'found' ? rbx.name : typed;
+          const robloxId = rbx.status === 'found' ? rbx.id : null;
+          const displayName = rbx.status === 'found' ? rbx.displayName : null;
           const levelRaw = interaction.fields.getTextInputValue('ink_level').trim();
           const winsRaw = interaction.fields.getTextInputValue('ink_wins').trim();
           const notes = interaction.fields.getTextInputValue('proof_notes')?.trim() || '';
           const answers = {
-            roblox, levelRaw, winsRaw, notes, displayName,
+            roblox, robloxId, levelRaw, winsRaw, notes, displayName,
             level: parseInt(levelRaw.replace(/[^0-9]/g, ''), 10) || 0,
             wins: parseInt(winsRaw.replace(/[^0-9]/g, ''), 10) || 0,
           };

@@ -59,4 +59,4 @@ The full list of slots is in `config/emojis.js`.
 - `/application` (admin) posts the application panel with the Apply button. Running it again replaces the old panel in that channel.
 - `/support` (admin) posts the support ticket panel with the reason dropdown. It also replaces its old panel.
 - `/apply` (everyone) opens the application form directly, the same as pressing Apply.
-- Applicants need `VN_` at the start of their server display name, e.g. `VN_ToriTreat`. Without it they are denied automatically before the form opens. Change the prefix with `NAME_PREFIX` in your env.
+- Applicants need `VN_` at the start of their **Roblox** display name, e.g. `VN_ToriTreat`. The bot looks up the Roblox @username they type in the form (Roblox's public API, no key needed) and denies automatically if the display name doesn't start with it. If Roblox doesn't answer, the ticket still opens and is flagged for staff to check. Change the prefix with `NAME_PREFIX` in your env.

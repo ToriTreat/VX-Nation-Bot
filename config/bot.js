@@ -91,7 +91,7 @@ const config = {
   // Application requirements. Change MIN_LEVEL / MIN_WINS in your env, then re-post the panel with /application.
   minLevel: parseInt(String(parsed.data.MIN_LEVEL).replace(/[^0-9]/g, ''), 10) || 35,
   minWins: parseInt(String(parsed.data.MIN_WINS).replace(/[^0-9]/g, ''), 10) || 50,
-  // Applicants need this at the start of their server display name, e.g. VN_ToriTreat
+  // Applicants need this at the start of their Roblox display name, e.g. VN_ToriTreat
   namePrefix: String(parsed.data.NAME_PREFIX || 'VN_').trim() || 'VN_',
   port: parseInt(parsed.data.PORT, 10) || 3000,
 
