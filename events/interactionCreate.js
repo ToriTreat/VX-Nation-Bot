@@ -107,7 +107,9 @@ async function openTicketChannel(interaction, name, type, data = {}) {
     name: name.slice(0, 100),
     type: ChannelType.GuildText,
     parent: parent?.id || null,
-    topic: `${TYPE[type].topic} ${user.tag} (${user.id})`,
+    // Application tickets also keep the Roblox @username in the topic, so Accept can
+    // rename the member even when the database is offline.
+    topic: `${TYPE[type].topic} ${user.tag} (${user.id})${type === 'application' && data.roblox ? ` ・ roblox @${data.roblox}` : ''}`,
     permissionOverwrites: overwrites,
   });
   const ticketId = 'VN-' + Date.now().toString(36).toUpperCase().slice(-6);
@@ -322,6 +324,19 @@ module.exports = {
 
           const applicantId = await ticketOwnerId(interaction.channel, client);
           const applicant = applicantId ? await guild.members.fetch(applicantId).catch(() => null) : null;
+          // Rename them in the server to their Roblox @username (not their display name)
+          const ticketDoc = await findTicket(interaction.channel.id);
+          const robloxUser = ticketDoc?.data?.roblox
+            || interaction.channel.topic?.match(/roblox @([A-Za-z0-9_]{3,20})/)?.[1] || null;
+          let nickNote = 'no roblox username saved on this ticket';
+          if (applicant && robloxUser) {
+            nickNote = applicant.nickname === robloxUser ? `already ${vx.code(robloxUser)}`
+              : await applicant.setNickname(robloxUser, `Application accepted by ${user.tag}`)
+                .then(() => `set to ${vx.code(robloxUser)}`)
+                .catch((e) => (applicant.id === guild.ownerId
+                  ? `couldn't rename: Discord doesn't let bots rename the server owner`
+                  : `couldn't rename: ${e.message}. Give VN Bot **Manage Nicknames** and put its role above theirs.`));
+          }
           let roleNote = 'no member role set in config';
           if (applicant && config.memberRoleId) {
             roleNote = await applicant.roles.add(config.memberRoleId).then(() => `<@&${config.memberRoleId}> given`).catch((e) => `couldn't give role: ${e.message}`);
@@ -337,6 +352,7 @@ module.exports = {
               ['member', 'player', applicant ? `<@${applicant.id}>` : 'left the server'],
               ['staff', 'by', `<@${user.id}>`],
               ['shield', 'roles', roleNote],
+              ['id', 'nickname', nickNote],
             ]),
           })] });
           applicant?.send({ embeds: [vx.card({
